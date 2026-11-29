@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { getWorkoutCue, type WorkoutCue, type WorkoutView } from "./workout";
 
 const tones: Record<WorkoutCue, { pitches: number[]; length: number }> = {
@@ -31,6 +31,17 @@ function playCue(audio: AudioContext, cue: WorkoutCue) {
 export function useWorkoutAudio(view: WorkoutView | null, muted: boolean) {
   const audio = useRef<AudioContext | null>(null);
   const previous = useRef<WorkoutView | null>(null);
+  const active = view !== null && view.status !== "result";
+
+  const unlock = useCallback(() => {
+    if (!window.AudioContext) return;
+    try {
+      audio.current ??= new AudioContext();
+      if (audio.current.state !== "running") void audio.current.resume().catch(() => {});
+    } catch {
+      // A blocked audio output should leave the timer usable.
+    }
+  }, []);
 
   useEffect(() => {
     function onVisibilityChange() {
@@ -46,22 +57,21 @@ export function useWorkoutAudio(view: WorkoutView | null, muted: boolean) {
   }, []);
 
   useEffect(() => {
+    if (!active || muted) return;
+    unlock();
+    document.addEventListener("click", unlock, true);
+    return () => document.removeEventListener("click", unlock, true);
+  }, [active, muted, unlock]);
+
+  useEffect(() => {
     const before = previous.current;
     previous.current = document.hidden ? null : view;
-    if (!before || !previous.current || muted || audio.current?.state !== "running") return;
+    if (!previous.current || muted || audio.current?.state !== "running") return;
     const cue = getWorkoutCue(before, previous.current);
     if (cue) playCue(audio.current, cue);
   }, [view, muted]);
 
-  return () => {
-    if (!window.AudioContext) return;
-    try {
-      audio.current ??= new AudioContext();
-      if (audio.current.state !== "running") void audio.current.resume().catch(() => {});
-    } catch {
-      // A blocked audio output should leave the timer usable.
-    }
-  };
+  return unlock;
 }
 
 export function useWorkoutWakeLock(active: boolean) {

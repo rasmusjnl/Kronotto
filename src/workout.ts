@@ -42,7 +42,7 @@ export type Workout = {
   rounds: number;
   pausedAtMs?: number;
   exitAtMs?: number;
-  result?: { outcome: Outcome; elapsedMs: number };
+  result?: { outcome: Outcome; elapsedMs: number; finishedAtMs: number };
 };
 
 export function startWorkout(settings: Settings, nowMs: number): Workout {
@@ -112,6 +112,7 @@ export function updateWorkout(workout: Workout, action: WorkoutAction, nowMs: nu
         result: {
           outcome: action === "finish" ? "Completed" : "Stopped early",
           elapsedMs: view.elapsedMs,
+          finishedAtMs: nowMs,
         },
       };
   }
@@ -119,7 +120,8 @@ export function updateWorkout(workout: Workout, action: WorkoutAction, nowMs: nu
 
 export function readWorkout(workout: Workout, nowMs: number) {
   if (workout.result) {
-    return { status: "result", ...workout.result, rounds: workout.rounds } as const;
+    const { outcome, elapsedMs } = workout.result;
+    return { status: "result", outcome, elapsedMs, rounds: workout.rounds } as const;
   }
   if (nowMs < workout.startsAtMs) {
     return { status: "countdown", remainingMs: workout.startsAtMs - nowMs } as const;
@@ -176,9 +178,98 @@ export function readWorkout(workout: Workout, nowMs: number) {
 
 export type WorkoutView = ReturnType<typeof readWorkout>;
 type ActiveWorkoutView = Extract<WorkoutView, { phase: unknown }>;
+
+export type ActiveWorkout = {
+  id: string;
+  stage: "countdown" | "active";
+  workout: Workout;
+  confirmation: number;
+};
+
+export type SavedResult = Omit<Extract<WorkoutView, { status: "result" }>, "status"> & {
+  id: string;
+  settings: Settings;
+  finishedAtMs: number;
+};
+
+export function createActiveWorkout(id: string, settings: Settings, nowMs: number): ActiveWorkout {
+  return { id, stage: "countdown", workout: startWorkout(settings, nowMs), confirmation: 0 };
+}
+
+export function countdownElapsed(active: ActiveWorkout, nowMs: number) {
+  return active.stage === "countdown" && nowMs >= active.workout.startsAtMs;
+}
+
+export function advanceCountdown(active: ActiveWorkout, nowMs: number): ActiveWorkout {
+  return countdownElapsed(active, nowMs) ? { ...active, stage: "active" } : active;
+}
+
+export function readActiveWorkout(active: ActiveWorkout, nowMs: number): WorkoutView {
+  const { startsAtMs } = active.workout;
+  const viewTimeMs =
+    active.stage === "countdown" ? Math.min(nowMs, startsAtMs - 1) : Math.max(nowMs, startsAtMs);
+  return readWorkout(active.workout, viewTimeMs);
+}
+
+export function updateActiveWorkout(
+  active: ActiveWorkout,
+  action: WorkoutAction,
+  nowMs: number,
+  confirmation?: number,
+): ActiveWorkout {
+  if (active.stage !== "active") return active;
+  if ((action === "keepGoing" || action === "stopEarly") && confirmation !== active.confirmation)
+    return active;
+  const { workout } = active;
+  const actionTimeMs = Math.max(
+    nowMs,
+    workout.startsAtMs,
+    workout.pausedAtMs ?? 0,
+    workout.exitAtMs ?? 0,
+  );
+  const next = updateWorkout(workout, action, actionTimeMs);
+  if (next === workout) return active;
+  return {
+    ...active,
+    workout: next,
+    confirmation: action === "requestExit" ? active.confirmation + 1 : active.confirmation,
+  };
+}
+
+export function canDiscardWorkout(
+  active: ActiveWorkout,
+  status: "countdown" | "confirming",
+  nowMs: number,
+  confirmation?: number,
+) {
+  return (
+    readActiveWorkout(active, nowMs).status === status &&
+    (status === "countdown" || active.confirmation === confirmation)
+  );
+}
+
+export function getSavedResult(active: ActiveWorkout, nowMs: number): SavedResult | undefined {
+  const view = readActiveWorkout(active, nowMs);
+  if (view.status !== "result") return;
+  const { workout, id } = active;
+  const { outcome, elapsedMs, rounds } = view;
+  return {
+    id,
+    settings: workout.settings,
+    outcome,
+    elapsedMs,
+    rounds,
+    finishedAtMs: workout.result?.finishedAtMs ?? workout.startsAtMs + elapsedMs,
+  };
+}
+
 export type WorkoutCue = "tick" | "start" | "interval" | "work" | "rest" | "finish";
 
-export function getWorkoutCue(previous: WorkoutView, current: WorkoutView): WorkoutCue | undefined {
+export function getWorkoutCue(
+  previous: WorkoutView | null,
+  current: WorkoutView,
+): WorkoutCue | undefined {
+  if (!previous) return;
   if (current.status === "result" && previous.status !== "result") return "finish";
   if (previous.status === "running" && current.status === "running") {
     const before = previous.phase;

@@ -30,6 +30,7 @@ test("counts up in For Time and ends automatically at the optional cap", async (
   await cap.check();
   await page.getByRole("spinbutton", { name: "Seconds" }).fill("3");
   await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(11_000);
   await expect(page.getByRole("timer")).toHaveText("00:01");
   await expect(page.getByText("00:02", { exact: true })).toBeVisible();
@@ -41,11 +42,14 @@ test("counts up in For Time and ends automatically at the optional cap", async (
 test("pauses and resumes an uncapped For Time workout before finishing", async ({ page }) => {
   await page.getByRole("button", { name: /For Time/ }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(12_000);
   await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();
   await page.clock.runFor(6_000);
   await expect(page.getByRole("timer")).toHaveText("00:02");
   await page.getByRole("button", { name: "Resume" }).click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await page.clock.runFor(1_000);
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(page.getByRole("heading", { name: "Completed" })).toBeVisible();
@@ -64,6 +68,7 @@ test("shows the last EMOM interval until its full duration has elapsed", async (
   await seconds.fill("2");
   await intervals.fill("2");
   await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(10_000);
   await expect(page.getByText("Interval 1 of 2")).toBeVisible();
   await page.clock.runFor(2_000);
@@ -87,6 +92,7 @@ test("shows Tabata work and rest and finishes at the end of the last work period
   await rest.fill("1");
   await rounds.fill("2");
   await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(10_000);
   await expect(page.getByText("Work", { exact: true })).toBeVisible();
   await expect(page.getByText("Round 1 of 2")).toBeVisible();
@@ -105,6 +111,7 @@ test("saves Stopped early using the elapsed time when the confirmation opened", 
 }) => {
   await page.getByRole("button", { name: /AMRAP/ }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(12_000);
   await page.getByRole("button", { name: "End workout" }).click();
   const confirmation = page.getByRole("dialog", { name: "End workout?" });
@@ -126,6 +133,7 @@ test("swipes a duration wheel and returns to the same edits after canceling", as
   await page.mouse.up();
   await expect(seconds).toHaveValue("1");
   await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(4_000);
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(seconds).toHaveValue("1");
@@ -158,6 +166,7 @@ test("shows inline errors for zero EMOM duration and interval count", async ({ p
 test("keeps For Time paused after canceling discard and confirms removal", async ({ page }) => {
   await page.getByRole("button", { name: /For Time/ }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(12_000);
   await page.getByRole("button", { name: "Pause" }).click();
   await page.getByRole("button", { name: "Discard", exact: true }).click();
@@ -174,6 +183,7 @@ test("keeps For Time paused after canceling discard and confirms removal", async
 test("keeps a running workout on track when the wall clock changes", async ({ page }) => {
   await page.getByRole("button", { name: /AMRAP/ }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(12_000);
   await expect(page.getByRole("timer")).toHaveText("09:58");
   await page.clock.setSystemTime(-60_000);

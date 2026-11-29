@@ -1,15 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { ConfirmDialog } from "./ConfirmDialog";
+import { History } from "./History";
 import { Setup } from "./Setup";
-import {
-  canUseWorkoutAction,
-  readWorkout,
-  startWorkout,
-  updateWorkout,
-  type Settings,
-  type Workout,
-  type WorkoutAction,
-} from "./workout";
+import { useWorkoutSession } from "./useWorkoutSession";
+import { canUseWorkoutAction, type Settings, type WorkoutAction } from "./workout";
 import { useWorkoutAudio, useWorkoutWakeLock } from "./workout-device";
+import { formatTime, modeNames, roundCount } from "./workout-display";
 
 type Mode = Settings["mode"];
 const initialSettings: Settings[] = [
@@ -19,35 +15,12 @@ const initialSettings: Settings[] = [
   { mode: "tabata", work: 20, rest: 10, rounds: 8 },
 ];
 
-const modeNames: Record<Mode, string> = {
-  amrap: "AMRAP",
-  forTime: "For Time",
-  emom: "EMOM",
-  tabata: "Tabata",
-};
-
 const modeDescriptions: Record<Mode, string> = {
   amrap: "Count rounds before time runs out",
   forTime: "Track how long it takes to finish",
   emom: "Repeat at a set interval",
   tabata: "Alternate work and rest",
 };
-
-function workoutTimeMs() {
-  return performance.timeOrigin + performance.now();
-}
-
-function formatTime(milliseconds: number, round: "up" | "down" = "down") {
-  const seconds =
-    round === "up" ? Math.ceil(milliseconds / 1_000) : Math.floor(milliseconds / 1_000);
-  return [Math.floor(seconds / 60), seconds % 60]
-    .map((value) => String(value).padStart(2, "0"))
-    .join(":");
-}
-
-function roundCount(count: number) {
-  return `${count} ${count === 1 ? "round" : "rounds"}`;
-}
 
 type ExitConfirmationProps = {
   discardOnly: boolean;
@@ -64,84 +37,73 @@ function ExitConfirmation({
   onDiscard,
   onStop,
 }: ExitConfirmationProps) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
-    return () => element?.close();
-  }, []);
-
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="exit-title"
-      onCancel={(event) => {
-        event.preventDefault();
-        onContinue();
-      }}
+    <ConfirmDialog
+      title={discardOnly ? "Discard workout?" : "End workout?"}
+      onCancel={onContinue}
+      actions={
+        <>
+          <button type="button" className="primary" onClick={onContinue}>
+            Keep going
+          </button>
+          {!discardOnly && (
+            <button type="button" onClick={onStop}>
+              Save as stopped early
+            </button>
+          )}
+          <button type="button" className="danger" onClick={onDiscard}>
+            Discard workout
+          </button>
+        </>
+      }
     >
-      <h2 id="exit-title">{discardOnly ? "Discard workout?" : "End workout?"}</h2>
       <p>
         Elapsed <strong>{formatTime(elapsedMs)}</strong>
       </p>
-      <div className="dialog-actions">
-        <button type="button" className="primary" onClick={onContinue}>
-          Keep going
-        </button>
-        {!discardOnly && (
-          <button type="button" onClick={onStop}>
-            Save as stopped early
-          </button>
-        )}
-        <button type="button" className="danger" onClick={onDiscard}>
-          Discard workout
-        </button>
-      </div>
-    </dialog>
+    </ConfirmDialog>
   );
 }
 
 export function App() {
-  const [settings, setSettings] = useState<Settings | null>(null);
-  const [workout, setWorkout] = useState<Workout | null>(null);
-  const [now, setNow] = useState(workoutTimeMs);
-  const [muted, setMuted] = useState(false);
-  const view = workout ? readWorkout(workout, now) : null;
-  const ticking = view?.status === "countdown" || view?.status === "running";
+  const [draft, setDraft] = useState<Settings | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const session = useWorkoutSession();
+  const { snapshot, view, error, act } = session;
+  const active = snapshot?.active;
+  const result = snapshot?.result;
+  const settings =
+    active?.workout.settings ?? result?.settings ?? draft ?? snapshot?.recoveredSetup;
+  const muted = snapshot?.muted ?? false;
   const can = (action: WorkoutAction) =>
     view && "phase" in view && canUseWorkoutAction(view, action);
   const unlockSound = useWorkoutAudio(view, muted);
   useWorkoutWakeLock(view !== null && view.status !== "result");
 
-  useEffect(() => {
-    if (!ticking) return;
-    const tick = () => setNow(workoutTimeMs());
-    const id = window.setInterval(tick, 50);
-    document.addEventListener("visibilitychange", tick);
-    return () => {
-      window.clearInterval(id);
-      document.removeEventListener("visibilitychange", tick);
-    };
-  }, [ticking]);
-
   function goToPicker() {
-    setWorkout(null);
-    setSettings(null);
+    setDraft(null);
+    setHistoryOpen(false);
+    if (result) void session.dismissResult(result.id);
+    else if (snapshot?.recoveredSetup) void session.dismissRecoveredSetup();
+  }
+
+  function repeat(settings: Settings) {
+    setDraft(settings);
+    setHistoryOpen(false);
+    if (result) void session.dismissResult(result.id);
   }
 
   function start() {
     if (!settings) return;
     if (!muted) unlockSound();
-    const time = workoutTimeMs();
-    setNow(time);
-    setWorkout(startWorkout(settings, time));
+    void session.start(settings);
   }
 
-  function act(action: WorkoutAction) {
-    if (!muted && (action === "resume" || action === "keepGoing")) unlockSound();
-    const time = workoutTimeMs();
-    setNow(time);
-    setWorkout((current) => current && updateWorkout(current, action, time));
+  function discard(status: "countdown" | "confirming") {
+    if (!active) return;
+    void session.discard(status).then((removed) => {
+      if (!removed) return;
+      setDraft(status === "countdown" ? active.workout.settings : null);
+    });
   }
 
   return (
@@ -153,15 +115,27 @@ export function App() {
           type="button"
           aria-label="Mute workout sounds"
           aria-pressed={muted}
+          disabled={!snapshot}
           onClick={() => {
             if (muted) unlockSound();
-            setMuted(!muted);
+            void session.setMuted(!muted);
           }}
         >
           Sound {muted ? "off" : "on"}
         </button>
       </header>
-      {!settings ? (
+      {error && <p role="alert">Couldn’t access workout storage. Reload to try again.</p>}
+      {!snapshot ? (
+        !error && <p role="status">Loading workouts…</p>
+      ) : historyOpen && !view ? (
+        <History
+          revision={snapshot.revision}
+          load={session.loadHistory}
+          onBack={goToPicker}
+          onRepeat={repeat}
+          onDelete={session.deleteResult}
+        />
+      ) : !settings ? (
         <section className="picker">
           <h1>Choose a workout</h1>
           <div className="mode-list">
@@ -170,13 +144,16 @@ export function App() {
                 className="mode-card"
                 key={initial.mode}
                 type="button"
-                onClick={() => setSettings(initial)}
+                onClick={() => setDraft(snapshot.lastSettings[initial.mode] ?? initial)}
               >
                 <strong>{modeNames[initial.mode]}</strong>
                 <span>{modeDescriptions[initial.mode]}</span>
               </button>
             ))}
           </div>
+          <button className="history-button" type="button" onClick={() => setHistoryOpen(true)}>
+            History
+          </button>
         </section>
       ) : !view ? (
         <>
@@ -184,20 +161,27 @@ export function App() {
             All modes
           </button>
           <h1 className="setup-title">{modeNames[settings.mode]}</h1>
-          <Setup settings={settings} onChange={setSettings} onStart={start} />
+          <Setup settings={settings} onChange={setDraft} onStart={start} />
         </>
       ) : view.status === "result" ? (
-        <section className="workout result">
-          <span className="mode-name">{modeNames[settings.mode]}</span>
-          <h1>{view.outcome}</h1>
-          <p className="clock">{formatTime(view.elapsedMs)}</p>
-          {settings.mode === "amrap" && <p>{roundCount(view.rounds)}</p>}
-          <footer className="actions">
-            <button className="primary" type="button" onClick={goToPicker}>
-              Done
-            </button>
-          </footer>
-        </section>
+        result ? (
+          <section className="workout result">
+            <span className="mode-name">{modeNames[settings.mode]}</span>
+            <h1>{view.outcome}</h1>
+            <p className="clock">{formatTime(view.elapsedMs)}</p>
+            {settings.mode === "amrap" && <p>{roundCount(view.rounds)}</p>}
+            <footer className="actions">
+              <button className="primary" type="button" onClick={() => repeat(result.settings)}>
+                Repeat workout
+              </button>
+              <button type="button" onClick={goToPicker}>
+                Done
+              </button>
+            </footer>
+          </section>
+        ) : (
+          <p role="status">Saving result…</p>
+        )
       ) : view.status === "countdown" ? (
         <section className="workout countdown">
           <span className="mode-name">{modeNames[settings.mode]}</span>
@@ -206,7 +190,7 @@ export function App() {
             {formatTime(view.remainingMs, "up")}
           </div>
           <footer className="actions">
-            <button type="button" onClick={() => setWorkout(null)}>
+            <button type="button" onClick={() => discard("countdown")}>
               Cancel
             </button>
           </footer>
@@ -284,10 +268,11 @@ export function App() {
           </footer>
           {view.status === "confirming" && (
             <ExitConfirmation
+              key={active?.confirmation}
               discardOnly={!can("stopEarly")}
               elapsedMs={view.elapsedMs}
               onContinue={() => act("keepGoing")}
-              onDiscard={goToPicker}
+              onDiscard={() => discard("confirming")}
               onStop={() => act("stopEarly")}
             />
           )}
