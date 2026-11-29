@@ -1,6 +1,9 @@
 :root {
   color-scheme: dark;
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
   color: #f4f6ec;
   background: #121510;
   font-synthesis: none;
@@ -93,7 +96,7 @@ h1 {
 }
 
 .wordmark::before {
-  content: '';
+  content: "";
   width: 0.68rem;
   aspect-ratio: 1;
   transform: rotate(-12deg);
@@ -108,7 +111,7 @@ h1 {
   font-size: 0.84rem;
 }
 
-.sound-toggle[aria-pressed='false'] {
+.sound-toggle[aria-pressed="false"] {
   color: var(--lime);
 }
 
@@ -141,7 +144,7 @@ h1 {
 }
 
 .mode-card::after {
-  content: '';
+  content: "";
   position: absolute;
   right: 1rem;
   top: calc(50% - 0.27rem);
@@ -162,7 +165,7 @@ h1 {
 }
 
 .back::before {
-  content: '‹';
+  content: "‹";
   margin-right: 0.45rem;
 }
 
@@ -237,7 +240,7 @@ h1 {
   appearance: none;
 }
 
-.wheel input[aria-invalid='true'] {
+.wheel input[aria-invalid="true"] {
   border-color: var(--orange);
 }
 
@@ -292,7 +295,7 @@ h1 {
 }
 
 .workout.paused,
-.workout.running[data-phase='rest'] {
+.workout.running[data-phase="rest"] {
   --phase-color: var(--blue);
 }
 

@@ -1,14 +1,16 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices } from "@playwright/test";
 
-const url = 'http://127.0.0.1:4173';
+const url = "http://127.0.0.1:4173";
 
 export default defineConfig({
-  testDir: './tests',
+  testDir: "./tests",
   timeout: 10_000,
   expect: { timeout: 2_500 },
-  projects: [{ name: 'Mobile WebKit', use: { ...devices['iPhone 15'], baseURL: url, actionTimeout: 2_500 } }],
+  projects: [
+    { name: "Mobile WebKit", use: { ...devices["iPhone 15"], baseURL: url, actionTimeout: 2_500 } },
+  ],
   webServer: {
-    command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
+    command: "npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort",
     url,
   },
 });

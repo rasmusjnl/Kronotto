@@ -1,0 +1,3 @@
+.scratch/
+*.md
+package-lock.json

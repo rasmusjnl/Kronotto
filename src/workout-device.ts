@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { getWorkoutCue, type WorkoutCue, type WorkoutView } from './workout';
+import { useEffect, useRef } from "react";
+import { getWorkoutCue, type WorkoutCue, type WorkoutView } from "./workout";
 
 const tones: Record<WorkoutCue, { pitches: number[]; length: number }> = {
   tick: { pitches: [880], length: 0.065 },
@@ -17,7 +17,7 @@ function playCue(audio: AudioContext, cue: WorkoutCue) {
     const time = start + index * (length + 0.025);
     const oscillator = audio.createOscillator();
     const gain = audio.createGain();
-    oscillator.type = 'triangle';
+    oscillator.type = "triangle";
     oscillator.frequency.value = pitch;
     gain.gain.setValueAtTime(0.001, time);
     gain.gain.exponentialRampToValueAtTime(0.28, time + 0.012);
@@ -37,9 +37,9 @@ export function useWorkoutAudio(view: WorkoutView | null, muted: boolean) {
       previous.current = null;
       if (!document.hidden && audio.current) void audio.current.resume().catch(() => {});
     }
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       if (audio.current) void audio.current.close().catch(() => {});
       audio.current = null;
     };
@@ -48,7 +48,7 @@ export function useWorkoutAudio(view: WorkoutView | null, muted: boolean) {
   useEffect(() => {
     const before = previous.current;
     previous.current = document.hidden ? null : view;
-    if (!before || !previous.current || muted || audio.current?.state !== 'running') return;
+    if (!before || !previous.current || muted || audio.current?.state !== "running") return;
     const cue = getWorkoutCue(before, previous.current);
     if (cue) playCue(audio.current, cue);
   }, [view, muted]);
@@ -57,7 +57,7 @@ export function useWorkoutAudio(view: WorkoutView | null, muted: boolean) {
     if (!window.AudioContext) return;
     try {
       audio.current ??= new AudioContext();
-      if (audio.current.state !== 'running') void audio.current.resume().catch(() => {});
+      if (audio.current.state !== "running") void audio.current.resume().catch(() => {});
     } catch {
       // A blocked audio output should leave the timer usable.
     }
@@ -75,7 +75,7 @@ export function useWorkoutWakeLock(active: boolean) {
       if (document.hidden || pending || (lock && !lock.released)) return;
       pending = true;
       try {
-        const requested = await navigator.wakeLock.request('screen');
+        const requested = await navigator.wakeLock.request("screen");
         if (disposed || document.hidden) await requested.release();
         else lock = requested;
       } catch {
@@ -86,10 +86,10 @@ export function useWorkoutWakeLock(active: boolean) {
     }
 
     void acquire();
-    document.addEventListener('visibilitychange', acquire);
+    document.addEventListener("visibilitychange", acquire);
     return () => {
       disposed = true;
-      document.removeEventListener('visibilitychange', acquire);
+      document.removeEventListener("visibilitychange", acquire);
       if (lock) void lock.release().catch(() => {});
     };
   }, [active]);
