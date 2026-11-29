@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { History } from "./History";
+import { InstallGuide } from "./InstallGuide";
+import { offlineStatus } from "./offline";
 import { Setup } from "./Setup";
+import { useOfflinePreparation } from "./useOfflinePreparation";
 import { useWorkoutSession } from "./useWorkoutSession";
 import { canUseWorkoutAction, type Settings, type WorkoutAction } from "./workout";
 import { useWorkoutAudio, useWorkoutWakeLock } from "./workout-device";
@@ -69,6 +72,10 @@ export function App() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const session = useWorkoutSession();
   const { snapshot, view, error, act } = session;
+  const offline = offlineStatus(
+    useOfflinePreparation(),
+    error ? "failed" : snapshot ? "ready" : "pending",
+  );
   const active = snapshot?.active;
   const result = snapshot?.result;
   const settings =
@@ -124,6 +131,15 @@ export function App() {
           Sound {muted ? "off" : "on"}
         </button>
       </header>
+      <p className="offline-status" role="status" data-offline={offline}>
+        <span>
+          {offline === "ready"
+            ? "Offline ready"
+            : offline === "failed"
+              ? "Offline unavailable"
+              : "Preparing offline use…"}
+        </span>
+      </p>
       {error && <p role="alert">Couldn’t access workout storage. Reload to try again.</p>}
       {!snapshot ? (
         !error && <p role="status">Loading workouts…</p>
@@ -154,6 +170,7 @@ export function App() {
           <button className="history-button" type="button" onClick={() => setHistoryOpen(true)}>
             History
           </button>
+          <InstallGuide />
         </section>
       ) : !view ? (
         <>

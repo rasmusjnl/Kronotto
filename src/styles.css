@@ -86,6 +86,17 @@ h1 {
   border-bottom: 1px solid var(--border);
 }
 
+.offline-status {
+  margin-top: 0.55rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.offline-status[data-offline="ready"] {
+  color: var(--lime);
+}
+
 .wordmark {
   display: inline-flex;
   align-items: center;
@@ -413,6 +424,20 @@ dialog p {
 .history-button {
   width: 100%;
   margin-top: 0.75rem;
+}
+
+.install-button {
+  display: block;
+  margin: 0.35rem auto 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.install-steps {
+  display: grid;
+  gap: 0.55rem;
+  padding-left: 1.4rem;
 }
 
 .history-list {

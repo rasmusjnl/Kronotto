@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1_000);
-  await page.goto("/");
+  await page.goto("./");
 });
 
 test("restores a paused AMRAP with its round count after reload", async ({ page }) => {
@@ -39,7 +39,7 @@ test("restores countdown edits after closing the app before the workout starts",
 
   await context.clock.fastForward(30_000);
   const reopened = await context.newPage();
-  await reopened.goto("/");
+  await reopened.goto("./");
   await expect(reopened.getByRole("spinbutton", { name: "Minutes" })).toHaveValue("2");
   await expect(reopened.getByRole("spinbutton", { name: "Seconds" })).toHaveValue("15");
   await expect(reopened.getByRole("timer")).toHaveCount(0);
@@ -99,7 +99,7 @@ test("reopens an expired For Time workout and lists its cap result only once", a
 
   await context.clock.fastForward(15_000);
   const reopened = await context.newPage();
-  await reopened.goto("/");
+  await reopened.goto("./");
   await expect(reopened.getByRole("heading", { name: "Time cap" })).toBeVisible();
   await expect(reopened.getByText("00:05", { exact: true })).toBeVisible();
   await reopened.reload();
@@ -162,7 +162,7 @@ test("catches up to the current interval when reopening a running EMOM", async (
   await page.close();
   await context.clock.fastForward(26_000);
   const reopened = await context.newPage();
-  await reopened.goto("/");
+  await reopened.goto("./");
   await expect(reopened.getByText("Interval 3 of 10")).toBeVisible();
   await expect(reopened.getByRole("timer")).toHaveText("00:03");
   await reopened.reload();
@@ -208,7 +208,7 @@ test("routes a second copy to the same live countdown and workout", async ({ con
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   const second = await context.newPage();
-  await second.goto("/");
+  await second.goto("./");
   await expect(second.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await expect(second.getByRole("button", { name: "Start", exact: true })).toHaveCount(0);
   await context.clock.runFor(11_000);

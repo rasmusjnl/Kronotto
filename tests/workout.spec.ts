@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1_000);
-  await page.goto("/");
+  await page.goto("./");
 });
 
 test("runs AMRAP from setup to a result with the final round count", async ({ page }) => {

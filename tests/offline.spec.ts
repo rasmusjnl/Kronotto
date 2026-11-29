@@ -1,0 +1,105 @@
+import { expect, test } from "@playwright/test";
+
+test("relaunches offline and keeps workout results and settings", async ({ context, page }) => {
+  await page.goto("./");
+  await expect(page.getByRole("status").getByText("Offline ready", { exact: true })).toBeVisible();
+  await context.setOffline(true);
+  await page.close();
+  await context.clock.install({ time: 0 });
+  await context.clock.pauseAt(1_000);
+  const reopened = await context.newPage();
+  await reopened.goto("./");
+  await expect(reopened.getByText("Offline ready", { exact: true })).toBeVisible();
+  const networkAvailable = await reopened.evaluate(() =>
+    fetch("./offline-network-probe", { cache: "no-store" }).then(
+      () => true,
+      () => false,
+    ),
+  );
+  expect(networkAvailable).toBe(false);
+
+  await reopened.getByRole("button", { name: /AMRAP/ }).click();
+  await reopened.getByRole("spinbutton", { name: "Minutes" }).fill("0");
+  await reopened.getByRole("spinbutton", { name: "Seconds" }).fill("3");
+  await reopened.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(reopened.getByRole("heading", { name: "Get ready" })).toBeVisible();
+  await context.clock.runFor(10_000);
+  await reopened.getByRole("button", { name: "+1 round" }).click();
+  await expect(reopened.getByText("1 round", { exact: true })).toBeVisible();
+  await context.clock.runFor(3_000);
+  await expect(reopened.getByRole("heading", { name: "Completed" })).toBeVisible();
+  await reopened.getByRole("button", { name: "Done" }).click();
+  await reopened.getByRole("button", { name: "History", exact: true }).click();
+  await expect(reopened.getByRole("list", { name: "Saved workouts" })).toContainText("1 round");
+  await reopened.getByRole("button", { name: /All modes/ }).click();
+  await reopened.getByRole("button", { name: /AMRAP/ }).click();
+  await expect(reopened.getByRole("spinbutton", { name: "Seconds" })).toHaveValue("3");
+});
+
+test("shows how to add Kronotto to the iPhone Home Screen", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Add to Home Screen" }).click();
+  const guide = page.getByRole("dialog", { name: "Add to Home Screen" });
+  await expect(guide.getByText(/Open Kronotto from your Home Screen/)).toBeVisible();
+  await expect(guide).toContainText("Offline ready");
+  await guide.getByRole("button", { name: "Done" }).click();
+  await expect(guide).toHaveCount(0);
+});
+
+test("checks that the launch cache is complete and repairs missing resources online", async ({
+  context,
+  page,
+}) => {
+  await page.goto("./");
+  await expect(page.getByText("Offline ready", { exact: true })).toBeVisible();
+  await page.evaluate(async () => {
+    const icon = new URL("./icon-192.png", location.href);
+    for (const name of await caches.keys()) await (await caches.open(name)).delete(icon);
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByText("Offline ready", { exact: true })).toBeVisible();
+  await page.evaluate(async () => {
+    const stylesheet = document.querySelector<HTMLLinkElement>("link[rel=stylesheet]");
+    if (!stylesheet) throw new Error("Missing launch stylesheet");
+    for (const name of await caches.keys()) await (await caches.open(name)).delete(stylesheet.href);
+  });
+  await page.reload();
+  await expect(page.getByText("Offline unavailable", { exact: true })).toBeVisible();
+  await context.setOffline(false);
+  await page.reload();
+  await expect(page.getByText("Offline ready", { exact: true })).toBeVisible();
+});
+
+test("recovers an expired Time cap offline and saves it once", async ({ context, page }) => {
+  await page.goto("./");
+  await expect(page.getByText("Offline ready", { exact: true })).toBeVisible();
+  await context.setOffline(true);
+  await context.clock.install({ time: 0 });
+  await context.clock.pauseAt(1_000);
+  await page.getByRole("button", { name: /For Time/ }).click();
+  await page.getByRole("checkbox", { name: "Time cap" }).check();
+  await page.getByRole("spinbutton", { name: "Seconds" }).fill("5");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
+  await context.clock.runFor(11_000);
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();
+  await context.clock.runFor(8_000);
+  await expect(page.getByRole("timer")).toHaveText("00:01");
+  await page.getByRole("button", { name: "Resume" }).click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await page.close();
+
+  await context.clock.fastForward(8_000);
+  const reopened = await context.newPage();
+  await reopened.goto("./");
+  await expect(reopened.getByRole("heading", { name: "Time cap" })).toBeVisible();
+  await reopened.reload();
+  await expect(reopened.getByRole("heading", { name: "Time cap" })).toBeVisible();
+  await reopened.getByRole("button", { name: "Done" }).click();
+  await reopened.getByRole("button", { name: "History", exact: true }).click();
+  const entries = reopened.getByRole("list", { name: "Saved workouts" }).getByRole("listitem");
+  await expect(entries).toHaveCount(1);
+  await expect(entries.first()).toContainText("Time cap");
+});
