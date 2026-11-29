@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const url = "http://127.0.0.1:4173/kronotto-app/";
+const basePath = "/Kronotto/";
+const url = `http://127.0.0.1:4173${basePath}`;
 
 export default defineConfig({
   testDir: "./tests",
@@ -10,8 +11,7 @@ export default defineConfig({
     { name: "Mobile WebKit", use: { ...devices["iPhone 15"], baseURL: url, actionTimeout: 2_500 } },
   ],
   webServer: {
-    command:
-      "npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort --base /kronotto-app/",
+    command: `npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort --base ${basePath}`,
     url,
   },
 });
