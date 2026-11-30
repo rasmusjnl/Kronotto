@@ -141,6 +141,7 @@ test("reopens an expired For Time workout and lists its cap result only once", a
   await reopened.reload();
   await expect(reopened.getByRole("heading", { name: "Time cap" })).toBeVisible();
   await reopened.getByRole("button", { name: "Done" }).click();
+  await reopened.getByRole("button", { name: "More", exact: true }).click();
   await reopened.getByRole("button", { name: "History", exact: true }).click();
   const entries = reopened.getByRole("list", { name: "Saved workouts" }).getByRole("listitem");
   await expect(entries).toHaveCount(1);
@@ -160,22 +161,32 @@ test("shows saved settings and rounds in history and confirms deleting a single 
   await page.getByRole("button", { name: "End workout" }).click();
   await page.getByRole("button", { name: "Save as stopped early" }).click();
   await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("button", { name: "History", exact: true }).click();
   await page.getByRole("button", { name: /AMRAP.*Stopped early/ }).click();
   await expect(page.getByRole("heading", { name: "AMRAP" })).toBeVisible();
   await expect(page.getByText("02:00", { exact: true })).toBeVisible();
   await expect(page.getByText("00:02", { exact: true })).toBeVisible();
   await expect(page.getByText("1 round", { exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "History" })).toBeVisible();
+  await page.goForward();
+  await expect(page.getByRole("heading", { name: "AMRAP" })).toBeVisible();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "History" })).toBeVisible();
+  await page.getByRole("button", { name: /AMRAP.*Stopped early/ }).click();
   await page.getByRole("button", { name: "Repeat workout" }).click();
   await expect(page.getByRole("spinbutton", { name: "Minutes" })).toHaveAttribute(
     "aria-valuenow",
     "2",
   );
   await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("button", { name: "History", exact: true }).click();
   await page.getByRole("button", { name: /AMRAP.*Stopped early/ }).click();
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByRole("heading", { name: "Choose a workout" })).toBeVisible();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("button", { name: "History", exact: true }).click();
   await page.getByRole("button", { name: /AMRAP.*Stopped early/ }).click();
   await page.getByRole("button", { name: "Delete result", exact: true }).click();

@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { History } from "./History";
+import { MoreMenu } from "./MoreMenu";
 import { offlineStatus } from "./offline";
 import { OfflineIndicator } from "./OfflineIndicator";
 import { Setup } from "./Setup";
@@ -22,6 +23,16 @@ function setupModeFromHistory(state: unknown): Mode | null {
   if (!state || typeof state !== "object" || !("kronottoSetup" in state)) return null;
   const { kronottoSetup } = state;
   return initialSettings.find(({ mode }) => mode === kronottoSetup)?.mode ?? null;
+}
+
+type HistoryRoute = { kronottoHistory: true; resultId?: string };
+type PendingNavigation = "picker" | "back" | { repeat: Settings };
+
+function historyRouteFromState(state: unknown): HistoryRoute | null {
+  if (!state || typeof state !== "object" || !("kronottoHistory" in state)) return null;
+  if (state.kronottoHistory !== true) return null;
+  const resultId = "resultId" in state ? state.resultId : undefined;
+  return { kronottoHistory: true, resultId: typeof resultId === "string" ? resultId : undefined };
 }
 
 const modeDescriptions: Record<Mode, string> = {
@@ -76,8 +87,10 @@ function ExitConfirmation({
 export function App() {
   const [draft, setDraft] = useState<Settings | null>(null);
   const [setupMode, setSetupMode] = useState(() => setupModeFromHistory(window.history.state));
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const returningToPicker = useRef(false);
+  const [historyRoute, setHistoryRoute] = useState(() =>
+    historyRouteFromState(window.history.state),
+  );
+  const pendingNavigation = useRef<PendingNavigation | null>(null);
   const session = useWorkoutSession();
   const { snapshot, view, error, act } = session;
   const offline = offlineStatus(
@@ -101,22 +114,30 @@ export function App() {
   const unlockSound = useWorkoutAudio(view, muted);
   useWorkoutWakeLock(view !== null && view.status !== "result");
 
-  const onSetupHistory = useEffectEvent((event: PopStateEvent) => {
-    if (returningToPicker.current) {
-      returningToPicker.current = false;
+  const onNavigation = useEffectEvent((event: PopStateEvent) => {
+    const pending = pendingNavigation.current;
+    pendingNavigation.current = null;
+    if (pending === "picker") {
       showPicker();
       return;
     }
     const nextMode = setupModeFromHistory(event.state);
+    const nextHistoryRoute = historyRouteFromState(event.state);
     setSetupMode(nextMode);
-    if (view || historyOpen || (!setupMode && !nextMode)) return;
+    setHistoryRoute(nextHistoryRoute);
+    if (pending && typeof pending === "object") {
+      setDraft(pending.repeat);
+      return;
+    }
+    if (view || (!setupMode && !nextMode && !historyRoute && !nextHistoryRoute)) return;
     setDraft(null);
-    if (!nextMode && snapshot?.recoveredSetup) void session.dismissRecoveredSetup();
+    if (!nextMode && !nextHistoryRoute && snapshot?.recoveredSetup)
+      void session.dismissRecoveredSetup();
   });
 
   useEffect(() => {
     function onPopState(event: PopStateEvent) {
-      onSetupHistory(event);
+      onNavigation(event);
     }
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -127,27 +148,42 @@ export function App() {
     setSetupMode(mode);
   }
 
+  function openHistory(resultId?: string) {
+    const route: HistoryRoute = { kronottoHistory: true, resultId };
+    window.history.pushState(route, "");
+    setHistoryRoute(route);
+  }
+
+  function navigateBack(action: PendingNavigation, steps = 1) {
+    if (pendingNavigation.current) return;
+    pendingNavigation.current = action;
+    window.history.go(-steps);
+  }
+
   function showPicker() {
     setSetupMode(null);
     setDraft(null);
-    setHistoryOpen(false);
+    setHistoryRoute(null);
     if (result) void session.dismissResult(result.id);
     else if (snapshot?.recoveredSetup) void session.dismissRecoveredSetup();
   }
 
   function goToPicker() {
-    if (returningToPicker.current) return;
-    if (setupMode && setupModeFromHistory(window.history.state)) {
-      returningToPicker.current = true;
-      window.history.back();
+    if (historyRoute) {
+      navigateBack("picker", historyRoute.resultId ? 2 : 1);
+    } else if (setupMode && setupModeFromHistory(window.history.state)) {
+      navigateBack("picker");
     } else {
       showPicker();
     }
   }
 
   function repeat(settings: Settings) {
+    if (historyRoute?.resultId) {
+      navigateBack({ repeat: settings }, 2);
+      return;
+    }
     setDraft(settings);
-    setHistoryOpen(false);
     if (result) void session.dismissResult(result.id);
   }
 
@@ -201,17 +237,28 @@ export function App() {
               )}
             </svg>
           </button>
-          {snapshot && !settings && !historyOpen && <OfflineIndicator state={offline} />}
+          {snapshot && !settings && !historyRoute && (
+            <>
+              <OfflineIndicator state={offline} />
+              <MoreMenu onHistory={() => openHistory()} />
+            </>
+          )}
         </div>
       </header>
       {error && <p role="alert">Couldn’t access workout storage. Reload to try again.</p>}
       {!snapshot ? (
         !error && <p role="status">Loading workouts…</p>
-      ) : historyOpen && !view ? (
+      ) : historyRoute && !view ? (
         <History
           revision={snapshot.revision}
           load={session.loadHistory}
-          onBack={goToPicker}
+          selectedId={historyRoute.resultId}
+          onSelect={openHistory}
+          onBack={() => {
+            const current = historyRouteFromState(window.history.state);
+            if (current && current.resultId === historyRoute.resultId) navigateBack("back");
+          }}
+          onDone={goToPicker}
           onRepeat={repeat}
           onDelete={session.deleteResult}
         />
@@ -231,9 +278,6 @@ export function App() {
               </button>
             ))}
           </div>
-          <button className="history-button" type="button" onClick={() => setHistoryOpen(true)}>
-            History
-          </button>
         </section>
       ) : !view ? (
         <>

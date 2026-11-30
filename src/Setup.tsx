@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { BackButton } from "./BackButton";
 import { NumberWheel } from "./NumberWheel";
 import { validateSettings, workoutDurationMs, type Settings } from "./workout";
 import { formatTime } from "./workout-display";
@@ -149,22 +150,7 @@ export function Setup({ settings, onChange, onBack, onStart }: SetupProps) {
           </p>
         )}
         <div className="setup-actions">
-          <button className="setup-back" type="button" onClick={onBack}>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M13 8H3m4-4L3 8l4 4" />
-            </svg>
-            Back
-          </button>
+          <BackButton onBack={onBack} />
           <button className="primary" type="submit">
             Start
           </button>

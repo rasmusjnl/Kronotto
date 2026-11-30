@@ -5,8 +5,9 @@
     -apple-system,
     sans-serif;
   color: #f4f6ec;
-  background: #121510;
+  background: var(--page-background);
   font-synthesis: none;
+  --page-background: #121510;
   --surface: #1b2119;
   --border: #3b4736;
   --muted: #b2bfac;
@@ -92,11 +93,13 @@ h1 {
   gap: 0.45rem;
 }
 
-.offline-indicator {
+.offline-indicator,
+.more-menu {
   position: relative;
 }
 
 .offline-button,
+.more-button,
 .sound-toggle {
   display: grid;
   place-items: center;
@@ -114,7 +117,8 @@ h1 {
   color: var(--orange);
 }
 
-.offline-panel {
+.offline-panel,
+.more-panel {
   position: absolute;
   z-index: 1;
   top: calc(100% + 0.45rem);
@@ -126,6 +130,18 @@ h1 {
   background: var(--surface);
   font-size: 0.875rem;
   line-height: 1.4;
+}
+
+.more-panel {
+  width: min(11rem, calc(100vw - 2.5rem));
+  padding: 0.25rem;
+}
+
+.more-panel button {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  text-align: start;
 }
 .wordmark {
   display: inline-flex;
@@ -187,20 +203,6 @@ h1 {
   transform: rotate(-45deg);
   border-right: 2px solid var(--lime);
   border-bottom: 2px solid var(--lime);
-}
-
-.back {
-  align-self: flex-start;
-  margin-block: 0.4rem 0.2rem;
-  padding-inline: 0;
-  border-color: transparent;
-  background: transparent;
-  color: var(--muted);
-}
-
-.back::before {
-  content: "‹";
-  margin-right: 0.45rem;
 }
 
 .setup,
@@ -441,15 +443,15 @@ h1 {
   gap: 0.55rem;
 }
 
-.setup-back {
+.back-button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  background: transparent;
+  background: var(--page-background);
 }
 
-.setup-back svg {
+.back-button svg {
   color: var(--muted);
 }
 
@@ -513,11 +515,6 @@ dialog p {
   gap: 0.55rem;
 }
 
-.history-button {
-  width: 100%;
-  margin-top: 0.75rem;
-}
-
 .install-button {
   width: 100%;
   min-height: 44px;
@@ -571,10 +568,17 @@ dialog p {
   margin-top: 1rem;
 }
 
-.history-detail {
+.history {
   display: flex;
   flex: 1;
   flex-direction: column;
+  margin-block-start: 1rem;
+}
+
+.history-actions {
+  position: sticky;
+  bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .history-detail time {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BackButton } from "./BackButton";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { type SavedResult, type Settings } from "./workout";
 import { formatTime, modeNames, roundCount } from "./workout-display";
@@ -8,7 +9,10 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", tim
 type HistoryProps = {
   revision: number;
   load: () => Promise<SavedResult[] | undefined>;
+  selectedId?: string;
+  onSelect: (id: string) => void;
   onBack: () => void;
+  onDone: () => void;
   onRepeat: (settings: Settings) => void;
   onDelete: (id: string) => Promise<boolean>;
 };
@@ -39,10 +43,87 @@ function ResultDate({ finishedAtMs }: { finishedAtMs: number }) {
   );
 }
 
-export function History({ revision, load, onBack, onRepeat, onDelete }: HistoryProps) {
-  const [entries, setEntries] = useState<SavedResult[]>();
-  const [selectedId, setSelectedId] = useState<string>();
+function HistoryDetail({
+  selected,
+  onBack,
+  onDone,
+  onRepeat,
+  onDelete,
+}: Pick<HistoryProps, "onBack" | "onDone" | "onRepeat" | "onDelete"> & { selected: SavedResult }) {
   const [confirming, setConfirming] = useState(false);
+  const details = [
+    ["Outcome", selected.outcome],
+    ["Elapsed", formatTime(selected.elapsedMs)],
+    ...settingsDetails(selected.settings),
+    ...(selected.settings.mode === "amrap" ? [["AMRAP rounds", roundCount(selected.rounds)]] : []),
+  ];
+  return (
+    <section className="history history-detail">
+      <h1>{modeNames[selected.settings.mode]}</h1>
+      <ResultDate finishedAtMs={selected.finishedAtMs} />
+      <dl>
+        {details.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <footer className="actions">
+        <button className="primary" type="button" onClick={() => onRepeat(selected.settings)}>
+          Repeat workout
+        </button>
+        <div className="action-row">
+          <button type="button" onClick={onDone}>
+            Done
+          </button>
+          <button className="danger" type="button" onClick={() => setConfirming(true)}>
+            Delete result
+          </button>
+        </div>
+        <BackButton onBack={onBack} />
+      </footer>
+      {confirming && (
+        <ConfirmDialog
+          title="Delete this result?"
+          onCancel={() => setConfirming(false)}
+          actions={
+            <>
+              <button type="button" onClick={() => setConfirming(false)}>
+                Cancel
+              </button>
+              <button
+                className="danger"
+                type="button"
+                onClick={async () => {
+                  const removed = await onDelete(selected.id);
+                  setConfirming(false);
+                  if (removed) onBack();
+                }}
+              >
+                Delete result
+              </button>
+            </>
+          }
+        >
+          <p>The result will be removed from history.</p>
+        </ConfirmDialog>
+      )}
+    </section>
+  );
+}
+
+export function History({
+  revision,
+  load,
+  selectedId,
+  onSelect,
+  onBack,
+  onDone,
+  onRepeat,
+  onDelete,
+}: HistoryProps) {
+  const [entries, setEntries] = useState<SavedResult[]>();
   const selected = entries?.find(({ id }) => id === selectedId);
   useEffect(() => {
     let disposed = false;
@@ -54,76 +135,25 @@ export function History({ revision, load, onBack, onRepeat, onDelete }: HistoryP
     };
   }, [load, revision]);
 
+  useEffect(() => {
+    if (selectedId && entries && !selected) onBack();
+  }, [entries, onBack, selected, selectedId]);
+
   if (selected) {
-    const details = [
-      ["Outcome", selected.outcome],
-      ["Elapsed", formatTime(selected.elapsedMs)],
-      ...settingsDetails(selected.settings),
-      ...(selected.settings.mode === "amrap"
-        ? [["AMRAP rounds", roundCount(selected.rounds)]]
-        : []),
-    ];
     return (
-      <section className="history history-detail">
-        <button className="back" type="button" onClick={() => setSelectedId(undefined)}>
-          History
-        </button>
-        <h1>{modeNames[selected.settings.mode]}</h1>
-        <ResultDate finishedAtMs={selected.finishedAtMs} />
-        <dl>
-          {details.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <footer className="actions">
-          <button className="primary" type="button" onClick={() => onRepeat(selected.settings)}>
-            Repeat workout
-          </button>
-          <button type="button" onClick={onBack}>
-            Done
-          </button>
-          <button className="danger" type="button" onClick={() => setConfirming(true)}>
-            Delete result
-          </button>
-        </footer>
-        {confirming && (
-          <ConfirmDialog
-            title="Delete this result?"
-            onCancel={() => setConfirming(false)}
-            actions={
-              <>
-                <button type="button" onClick={() => setConfirming(false)}>
-                  Cancel
-                </button>
-                <button
-                  className="danger"
-                  type="button"
-                  onClick={async () => {
-                    const removed = await onDelete(selected.id);
-                    setConfirming(false);
-                    if (removed) setSelectedId(undefined);
-                  }}
-                >
-                  Delete result
-                </button>
-              </>
-            }
-          >
-            <p>The result will be removed from history.</p>
-          </ConfirmDialog>
-        )}
-      </section>
+      <HistoryDetail
+        key={selected.id}
+        selected={selected}
+        onBack={onBack}
+        onDone={onDone}
+        onRepeat={onRepeat}
+        onDelete={onDelete}
+      />
     );
   }
 
   return (
     <section className="history">
-      <button className="back" type="button" onClick={onBack}>
-        All modes
-      </button>
       <h1>History</h1>
       {!entries ? (
         <p role="status">Loading history…</p>
@@ -133,14 +163,7 @@ export function History({ revision, load, onBack, onRepeat, onDelete }: HistoryP
         <ul className="history-list" aria-label="Saved workouts" role="list">
           {entries.map((entry) => (
             <li key={entry.id}>
-              <button
-                className="history-item"
-                type="button"
-                onClick={() => {
-                  setSelectedId(entry.id);
-                  setConfirming(false);
-                }}
-              >
+              <button className="history-item" type="button" onClick={() => onSelect(entry.id)}>
                 <strong>{modeNames[entry.settings.mode]}</strong>
                 <span>{entry.outcome}</span>
                 <ResultDate finishedAtMs={entry.finishedAtMs} />
@@ -154,6 +177,9 @@ export function History({ revision, load, onBack, onRepeat, onDelete }: HistoryP
           ))}
         </ul>
       )}
+      <footer className="actions history-actions">
+        <BackButton onBack={onBack} />
+      </footer>
     </section>
   );
 }

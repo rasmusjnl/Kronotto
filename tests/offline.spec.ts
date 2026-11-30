@@ -33,9 +33,10 @@ test("relaunches offline and keeps workout results and settings", async ({ conte
   await expect(reopened.getByRole("heading", { name: "Completed" })).toBeVisible();
   await expect(reopened.getByRole("button", { name: /offline/i })).toHaveCount(0);
   await reopened.getByRole("button", { name: "Done" }).click();
+  await reopened.getByRole("button", { name: "More", exact: true }).click();
   await reopened.getByRole("button", { name: "History", exact: true }).click();
   await expect(reopened.getByRole("list", { name: "Saved workouts" })).toContainText("1 round");
-  await reopened.getByRole("button", { name: /All modes/ }).click();
+  await reopened.getByRole("button", { name: "Back", exact: true }).click();
   await reopened.getByRole("button", { name: /AMRAP/ }).click();
   await expect(reopened.getByRole("spinbutton", { name: "Seconds" })).toHaveAttribute(
     "aria-valuenow",
@@ -125,15 +126,14 @@ test("recovers an expired Time cap offline and saves it once", async ({ context,
   await reopened.reload();
   await expect(reopened.getByRole("heading", { name: "Time cap" })).toBeVisible();
   await reopened.getByRole("button", { name: "Done" }).click();
+  await reopened.getByRole("button", { name: "More", exact: true }).click();
   await reopened.getByRole("button", { name: "History", exact: true }).click();
   const entries = reopened.getByRole("list", { name: "Saved workouts" }).getByRole("listitem");
   await expect(entries).toHaveCount(1);
   await expect(entries.first()).toContainText("Time cap");
 });
 
-test("explains offline readiness on tap and only shows the button on the mode picker", async ({
-  page,
-}) => {
+test("shows picker-only controls and keeps History navigation inside the app", async ({ page }) => {
   await page.goto("./");
   const phone = page.getByRole("button", { name: "Offline ready" });
   const explanation = page.getByText("Ready to open and run workouts offline.", { exact: true });
@@ -159,8 +159,34 @@ test("explains offline readiness on tap and only shows the button on the mode pi
   await page.getByRole("button", { name: "Cancel", exact: true }).tap();
   await page.getByRole("button", { name: "Back", exact: true }).tap();
   await expect(phone).toHaveAttribute("aria-expanded", "false");
-  await page.getByRole("button", { name: "History", exact: true }).tap();
+  const more = page.getByRole("button", { name: "More", exact: true });
+  const history = page.getByRole("button", { name: "History", exact: true });
+  await expect(history).toBeHidden();
+  await more.tap();
+  await expect(history).toBeVisible();
+  await history.press("Escape");
+  await expect(more).toBeFocused();
+  await expect(history).toBeHidden();
+  await more.tap();
+  await page.getByText("Kronotto", { exact: true }).tap();
+  await expect(history).toBeHidden();
+  await more.tap();
+  await history.tap();
+  await expect(page.getByRole("heading", { name: "History" })).toBeVisible();
+  await expect(more).toHaveCount(0);
   await expect(offlineButton).toHaveCount(0);
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Choose a workout" })).toBeVisible();
+  await page.goForward();
+  await expect(page.getByRole("heading", { name: "History" })).toBeVisible();
+  const back = page.getByRole("button", { name: "Back", exact: true });
+  const fillsFooter = await back.evaluate(
+    (button) =>
+      button.getBoundingClientRect().width === button.parentElement?.getBoundingClientRect().width,
+  );
+  expect(fillsFooter).toBe(true);
+  await back.tap();
+  await expect(page.getByRole("heading", { name: "Choose a workout" })).toBeVisible();
 });
 
 test("explains preparation and updates the open explanation when offline is ready", async ({
