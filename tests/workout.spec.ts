@@ -143,10 +143,15 @@ test("swipes a duration wheel and returns to the same edits after canceling", as
 test("reports the mute setting and keeps it while moving into a workout", async ({ page }) => {
   const mute = page.getByRole("button", { name: "Mute workout sounds" });
   await expect(mute).toHaveAttribute("aria-pressed", "false");
+  const icon = mute.locator("svg");
+  await expect(icon).toBeVisible();
+  await expect(mute).toHaveText("");
+  const soundOn = await icon.innerHTML();
   await mute.click();
   await page.getByRole("button", { name: /AMRAP/ }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(mute).toHaveAttribute("aria-pressed", "true");
+  expect(await icon.innerHTML()).not.toBe(soundOn);
   await mute.click();
   await expect(mute).toHaveAttribute("aria-pressed", "false");
 });

@@ -130,7 +130,24 @@ export function App() {
               void session.setMuted(!muted);
             }}
           >
-            Sound {muted ? "off" : "on"}
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 9h4l5-4v14l-5-4H3z" />
+              {muted ? (
+                <path d="m16 9.5 5 5m0-5-5 5" />
+              ) : (
+                <path d="M16 9a4.25 4.25 0 0 1 0 6m2-8a7.1 7.1 0 0 1 0 10" />
+              )}
+            </svg>
           </button>
           {snapshot && !settings && !historyOpen && <OfflineIndicator state={offline} />}
         </div>

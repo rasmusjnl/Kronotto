@@ -96,7 +96,8 @@ h1 {
   position: relative;
 }
 
-.offline-button {
+.offline-button,
+.sound-toggle {
   display: grid;
   place-items: center;
   width: 44px;
@@ -142,13 +143,6 @@ h1 {
   transform: rotate(-12deg);
   border: 2px solid var(--lime);
   border-radius: 0.18rem;
-}
-
-.sound-toggle {
-  min-height: 44px;
-  padding: 0.45rem 0.7rem;
-  color: var(--muted);
-  font-size: 0.84rem;
 }
 
 .sound-toggle[aria-pressed="false"] {

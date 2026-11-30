@@ -29,8 +29,7 @@ export function InstallGuide() {
             </li>
             <li>
               Open Kronotto from your Home Screen while online. On the mode picker, wait for a
-              checkmark in the phone icon beside <strong>Sound</strong> (
-              <strong>Offline ready</strong>).
+              checkmark in the phone icon beside the speaker (<strong>Offline ready</strong>).
             </li>
           </ol>
         </ConfirmDialog>
