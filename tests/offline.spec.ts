@@ -157,7 +157,7 @@ test("explains offline readiness on tap and only shows the button on the mode pi
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await expect(offlineButton).toHaveCount(0);
   await page.getByRole("button", { name: "Cancel", exact: true }).tap();
-  await page.getByRole("button", { name: /All modes/ }).tap();
+  await page.getByRole("button", { name: "Back", exact: true }).tap();
   await expect(phone).toHaveAttribute("aria-expanded", "false");
   await page.getByRole("button", { name: "History", exact: true }).tap();
   await expect(offlineButton).toHaveCount(0);

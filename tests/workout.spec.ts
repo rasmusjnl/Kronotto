@@ -7,6 +7,46 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
+test("returns from setup using browser Back or the Back button beside Start", async ({ page }) => {
+  const picker = page.getByRole("heading", { name: "Choose a workout" });
+  const mode = page.getByRole("heading", { name: "AMRAP" });
+  await page.getByRole("button", { name: /AMRAP/ }).tap();
+  await expect(mode).toBeVisible();
+  await setWheel(page.getByRole("spinbutton", { name: "Minutes" }), 11);
+  await page.goBack();
+  await expect(picker).toBeVisible();
+
+  await page.goForward();
+  await expect(mode).toBeVisible();
+  await expect(page.getByRole("spinbutton", { name: "Minutes" })).toHaveAttribute(
+    "aria-valuenow",
+    "10",
+  );
+  const setupFooter = page.locator("form footer");
+  const start = setupFooter.getByRole("button", { name: "Start", exact: true });
+  const back = setupFooter.getByRole("button", { name: "Back", exact: true });
+  await expect(start).toBeVisible();
+  await expect(back).toBeVisible();
+  expect((await back.boundingBox())?.width).toBeCloseTo((await start.boundingBox())!.width, 1);
+  await back.tap();
+  await expect(picker).toBeVisible();
+  await page.goForward();
+  await expect(mode).toBeVisible();
+});
+
+test("browser Back from a countdown keeps the countdown active", async ({ page }) => {
+  await page.getByRole("button", { name: /AMRAP/ }).tap();
+  await page.getByRole("button", { name: "Start", exact: true }).tap();
+  const countdown = page.getByRole("heading", { name: "Get ready" });
+  await expect(countdown).toBeVisible();
+  await page.goBack();
+  await expect(countdown).toBeVisible();
+  await page.getByRole("button", { name: "Cancel", exact: true }).tap();
+  await expect(page.getByRole("heading", { name: "AMRAP" })).toBeVisible();
+  await page.getByRole("button", { name: "Back", exact: true }).tap();
+  await expect(page.getByRole("heading", { name: "Choose a workout" })).toBeVisible();
+});
+
 test("runs AMRAP from setup to a result with the final round count", async ({ page }) => {
   await page.getByRole("button", { name: /AMRAP/ }).click();
   await expect(page.getByRole("spinbutton", { name: "Minutes" })).toHaveAttribute(

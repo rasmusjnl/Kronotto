@@ -211,7 +211,7 @@ h1 {
 }
 
 .setup-title {
-  margin-bottom: 1rem;
+  margin-block: 1rem;
 }
 
 .settings {
@@ -433,6 +433,24 @@ h1 {
   gap: 0.6rem;
   margin-top: auto;
   padding-top: 1.15rem;
+}
+
+.setup-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.setup-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: transparent;
+}
+
+.setup-back svg {
+  color: var(--muted);
 }
 
 .planned-duration {

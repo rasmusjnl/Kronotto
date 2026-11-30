@@ -6,10 +6,11 @@ import { formatTime } from "./workout-display";
 type SetupProps = {
   settings: Settings;
   onChange: (update: (settings: Settings) => Settings) => void;
+  onBack: () => void;
   onStart: () => void;
 };
 
-export function Setup({ settings, onChange, onStart }: SetupProps) {
+export function Setup({ settings, onChange, onBack, onStart }: SetupProps) {
   const [submitted, setSubmitted] = useState(false);
   const validationErrors = validateSettings(settings);
   const canStart = Object.keys(validationErrors).length === 0;
@@ -147,9 +148,27 @@ export function Setup({ settings, onChange, onStart }: SetupProps) {
             Planned total <strong>{canStart ? formatTime(plannedDuration) : "—"}</strong>
           </p>
         )}
-        <button className="primary" type="submit">
-          Start
-        </button>
+        <div className="setup-actions">
+          <button className="setup-back" type="button" onClick={onBack}>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M13 8H3m4-4L3 8l4 4" />
+            </svg>
+            Back
+          </button>
+          <button className="primary" type="submit">
+            Start
+          </button>
+        </div>
       </footer>
     </form>
   );

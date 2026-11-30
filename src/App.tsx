@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { History } from "./History";
 import { offlineStatus } from "./offline";
@@ -17,6 +17,12 @@ const initialSettings: Settings[] = [
   { mode: "emom", interval: 60, intervals: 10 },
   { mode: "tabata", work: 20, rest: 10, rounds: 8 },
 ];
+
+function setupModeFromHistory(state: unknown): Mode | null {
+  if (!state || typeof state !== "object" || !("kronottoSetup" in state)) return null;
+  const { kronottoSetup } = state;
+  return initialSettings.find(({ mode }) => mode === kronottoSetup)?.mode ?? null;
+}
 
 const modeDescriptions: Record<Mode, string> = {
   amrap: "Count rounds before time runs out",
@@ -69,7 +75,9 @@ function ExitConfirmation({
 
 export function App() {
   const [draft, setDraft] = useState<Settings | null>(null);
+  const [setupMode, setSetupMode] = useState(() => setupModeFromHistory(window.history.state));
   const [historyOpen, setHistoryOpen] = useState(false);
+  const returningToPicker = useRef(false);
   const session = useWorkoutSession();
   const { snapshot, view, error, act } = session;
   const offline = offlineStatus(
@@ -78,19 +86,63 @@ export function App() {
   );
   const active = snapshot?.active;
   const result = snapshot?.result;
+  const selectedSettings = setupMode
+    ? (snapshot?.lastSettings[setupMode] ?? initialSettings.find(({ mode }) => mode === setupMode))
+    : undefined;
   const settings =
-    active?.workout.settings ?? result?.settings ?? draft ?? snapshot?.recoveredSetup;
+    active?.workout.settings ??
+    result?.settings ??
+    draft ??
+    snapshot?.recoveredSetup ??
+    selectedSettings;
   const muted = snapshot?.muted ?? false;
   const can = (action: WorkoutAction) =>
     view && "phase" in view && canUseWorkoutAction(view, action);
   const unlockSound = useWorkoutAudio(view, muted);
   useWorkoutWakeLock(view !== null && view.status !== "result");
 
-  function goToPicker() {
+  const onSetupHistory = useEffectEvent((event: PopStateEvent) => {
+    if (returningToPicker.current) {
+      returningToPicker.current = false;
+      showPicker();
+      return;
+    }
+    const nextMode = setupModeFromHistory(event.state);
+    setSetupMode(nextMode);
+    if (view || historyOpen || (!setupMode && !nextMode)) return;
+    setDraft(null);
+    if (!nextMode && snapshot?.recoveredSetup) void session.dismissRecoveredSetup();
+  });
+
+  useEffect(() => {
+    function onPopState(event: PopStateEvent) {
+      onSetupHistory(event);
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  function selectMode(mode: Mode) {
+    window.history.pushState({ kronottoSetup: mode }, "");
+    setSetupMode(mode);
+  }
+
+  function showPicker() {
+    setSetupMode(null);
     setDraft(null);
     setHistoryOpen(false);
     if (result) void session.dismissResult(result.id);
     else if (snapshot?.recoveredSetup) void session.dismissRecoveredSetup();
+  }
+
+  function goToPicker() {
+    if (returningToPicker.current) return;
+    if (setupMode && setupModeFromHistory(window.history.state)) {
+      returningToPicker.current = true;
+      window.history.back();
+    } else {
+      showPicker();
+    }
   }
 
   function repeat(settings: Settings) {
@@ -109,7 +161,8 @@ export function App() {
     if (!active) return;
     void session.discard(status).then((removed) => {
       if (!removed) return;
-      setDraft(status === "countdown" ? active.workout.settings : null);
+      if (status === "countdown") setDraft(active.workout.settings);
+      else goToPicker();
     });
   }
 
@@ -171,7 +224,7 @@ export function App() {
                 className="mode-card"
                 key={initial.mode}
                 type="button"
-                onClick={() => setDraft(snapshot.lastSettings[initial.mode] ?? initial)}
+                onClick={() => selectMode(initial.mode)}
               >
                 <strong>{modeNames[initial.mode]}</strong>
                 <span>{modeDescriptions[initial.mode]}</span>
@@ -184,13 +237,11 @@ export function App() {
         </section>
       ) : !view ? (
         <>
-          <button className="back" type="button" onClick={goToPicker}>
-            All modes
-          </button>
           <h1 className="setup-title">{modeNames[settings.mode]}</h1>
           <Setup
             settings={settings}
             onChange={(update) => setDraft((current) => update(current ?? settings))}
+            onBack={goToPicker}
             onStart={start}
           />
         </>

@@ -171,7 +171,7 @@ test("shows saved settings and rounds in history and confirms deleting a single 
     "aria-valuenow",
     "2",
   );
-  await page.getByRole("button", { name: /All modes/ }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
   await page.getByRole("button", { name: "History", exact: true }).click();
   await page.getByRole("button", { name: /AMRAP.*Stopped early/ }).click();
   await page.getByRole("button", { name: "Done" }).click();
@@ -279,7 +279,7 @@ test("remembers mute and the last settings started in each mode across launches"
     "aria-valuenow",
     "9",
   );
-  await page.getByRole("button", { name: /All modes/ }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
   await page.getByRole("button", { name: /Tabata/ }).click();
   await expect(page.getByRole("spinbutton", { name: "Work seconds" })).toHaveAttribute(
     "aria-valuenow",
