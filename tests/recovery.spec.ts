@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { setWheel } from "./wheel";
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: 0 });
@@ -31,8 +32,8 @@ test("restores countdown edits after closing the app before the workout starts",
   page,
 }) => {
   await page.getByRole("button", { name: /AMRAP/ }).click();
-  await page.getByRole("spinbutton", { name: "Minutes" }).fill("2");
-  await page.getByRole("spinbutton", { name: "Seconds" }).fill("15");
+  await setWheel(page.getByRole("spinbutton", { name: "Minutes" }), 2);
+  await setWheel(page.getByRole("spinbutton", { name: "Seconds" }), 15);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.close();
@@ -40,8 +41,14 @@ test("restores countdown edits after closing the app before the workout starts",
   await context.clock.fastForward(30_000);
   const reopened = await context.newPage();
   await reopened.goto("./");
-  await expect(reopened.getByRole("spinbutton", { name: "Minutes" })).toHaveValue("2");
-  await expect(reopened.getByRole("spinbutton", { name: "Seconds" })).toHaveValue("15");
+  await expect(reopened.getByRole("spinbutton", { name: "Minutes" })).toHaveAttribute(
+    "aria-valuenow",
+    "2",
+  );
+  await expect(reopened.getByRole("spinbutton", { name: "Seconds" })).toHaveAttribute(
+    "aria-valuenow",
+    "15",
+  );
   await expect(reopened.getByRole("timer")).toHaveCount(0);
   await reopened.getByRole("button", { name: "Start", exact: true }).click();
   await expect(reopened.getByRole("timer")).toHaveText("00:10");
@@ -52,11 +59,14 @@ test("returns immediately to the edited setup when reloading during a countdown"
   page,
 }) => {
   await page.getByRole("button", { name: /EMOM/ }).click();
-  await page.getByRole("spinbutton", { name: "Intervals" }).fill("4");
+  await setWheel(page.getByRole("spinbutton", { name: "Intervals" }), 4);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("spinbutton", { name: "Intervals" })).toHaveValue("4");
+  await expect(page.getByRole("spinbutton", { name: "Intervals" })).toHaveAttribute(
+    "aria-valuenow",
+    "4",
+  );
   await expect(page.getByRole("timer")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Start", exact: true }).click();
@@ -65,14 +75,17 @@ test("returns immediately to the edited setup when reloading during a countdown"
     Object.defineProperty(navigator, "locks", { value: undefined }),
   );
   await page.reload();
-  await expect(page.getByRole("spinbutton", { name: "Intervals" })).toHaveValue("4");
+  await expect(page.getByRole("spinbutton", { name: "Intervals" })).toHaveAttribute(
+    "aria-valuenow",
+    "4",
+  );
   await expect(page.getByRole("timer")).toHaveCount(0);
 });
 
 test("opens setup with the saved settings when repeating a result", async ({ page }) => {
   await page.getByRole("button", { name: /For Time/ }).click();
   await page.getByRole("checkbox", { name: "Time cap" }).check();
-  await page.getByRole("spinbutton", { name: "Seconds" }).fill("8");
+  await setWheel(page.getByRole("spinbutton", { name: "Seconds" }), 8);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(11_000);
@@ -80,7 +93,10 @@ test("opens setup with the saved settings when repeating a result", async ({ pag
   await page.getByRole("button", { name: "Repeat workout" }).click();
   await expect(page.getByRole("heading", { name: "For Time" })).toBeVisible();
   await expect(page.getByRole("checkbox", { name: "Time cap" })).toBeChecked();
-  await expect(page.getByRole("spinbutton", { name: "Seconds" })).toHaveValue("8");
+  await expect(page.getByRole("spinbutton", { name: "Seconds" })).toHaveAttribute(
+    "aria-valuenow",
+    "8",
+  );
   await expect(page.getByRole("timer")).toHaveCount(0);
 });
 
@@ -90,7 +106,7 @@ test("reopens an expired For Time workout and lists its cap result only once", a
 }) => {
   await page.getByRole("button", { name: /For Time/ }).click();
   await page.getByRole("checkbox", { name: "Time cap" }).check();
-  await page.getByRole("spinbutton", { name: "Seconds" }).fill("5");
+  await setWheel(page.getByRole("spinbutton", { name: "Seconds" }), 5);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(10_000);
@@ -116,7 +132,7 @@ test("shows saved settings and rounds in history and confirms deleting a single 
   page,
 }) => {
   await page.getByRole("button", { name: /AMRAP/ }).click();
-  await page.getByRole("spinbutton", { name: "Minutes" }).fill("2");
+  await setWheel(page.getByRole("spinbutton", { name: "Minutes" }), 2);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(12_000);
@@ -131,7 +147,10 @@ test("shows saved settings and rounds in history and confirms deleting a single 
   await expect(page.getByText("00:02", { exact: true })).toBeVisible();
   await expect(page.getByText("1 round", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Repeat workout" }).click();
-  await expect(page.getByRole("spinbutton", { name: "Minutes" })).toHaveValue("2");
+  await expect(page.getByRole("spinbutton", { name: "Minutes" })).toHaveAttribute(
+    "aria-valuenow",
+    "2",
+  );
   await page.getByRole("button", { name: /All modes/ }).click();
   await page.getByRole("button", { name: "History", exact: true }).click();
   await page.getByRole("button", { name: /AMRAP.*Stopped early/ }).click();
@@ -153,8 +172,8 @@ test("catches up to the current interval when reopening a running EMOM", async (
   page,
 }) => {
   await page.getByRole("button", { name: /EMOM/ }).click();
-  await page.getByRole("spinbutton", { name: "Minutes" }).fill("0");
-  await page.getByRole("spinbutton", { name: "Seconds" }).fill("10");
+  await setWheel(page.getByRole("spinbutton", { name: "Minutes" }), 0);
+  await setWheel(page.getByRole("spinbutton", { name: "Seconds" }), 10);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(11_000);
@@ -225,7 +244,7 @@ test("remembers mute and the last settings started in each mode across launches"
   await mute.click();
   await page.getByRole("button", { name: /For Time/ }).click();
   await page.getByRole("checkbox", { name: "Time cap" }).check();
-  await page.getByRole("spinbutton", { name: "Seconds" }).fill("9");
+  await setWheel(page.getByRole("spinbutton", { name: "Seconds" }), 9);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(11_000);
@@ -235,10 +254,16 @@ test("remembers mute and the last settings started in each mode across launches"
   await page.reload();
   await expect(mute).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: /For Time/ }).click();
-  await expect(page.getByRole("spinbutton", { name: "Seconds" })).toHaveValue("9");
+  await expect(page.getByRole("spinbutton", { name: "Seconds" })).toHaveAttribute(
+    "aria-valuenow",
+    "9",
+  );
   await page.getByRole("button", { name: /All modes/ }).click();
   await page.getByRole("button", { name: /Tabata/ }).click();
-  await expect(page.getByRole("spinbutton", { name: "Work seconds" })).toHaveValue("20");
+  await expect(page.getByRole("spinbutton", { name: "Work seconds" })).toHaveAttribute(
+    "aria-valuenow",
+    "20",
+  );
 });
 
 test("keeps a wall clock correction made in the foreground out of later catch-up", async ({

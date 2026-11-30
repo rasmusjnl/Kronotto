@@ -190,7 +190,11 @@ export function App() {
             All modes
           </button>
           <h1 className="setup-title">{modeNames[settings.mode]}</h1>
-          <Setup settings={settings} onChange={setDraft} onStart={start} />
+          <Setup
+            settings={settings}
+            onChange={(update) => setDraft((current) => update(current ?? settings))}
+            onStart={start}
+          />
         </>
       ) : view.status === "result" ? (
         result ? (

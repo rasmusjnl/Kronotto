@@ -1,9 +1,10 @@
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
+import { NumberWheel } from "./NumberWheel";
 import { validateSettings, type Settings } from "./workout";
 
 type SetupProps = {
   settings: Settings;
-  onChange: (settings: Settings) => void;
+  onChange: (update: (settings: Settings) => Settings) => void;
   onStart: () => void;
 };
 
@@ -27,7 +28,13 @@ export function Setup({ settings, onChange, onStart }: SetupProps) {
             label="Duration"
             value={settings.duration}
             error={errors.duration}
-            onChange={(duration) => onChange({ ...settings, duration })}
+            onChange={(update) =>
+              onChange((current) =>
+                current.mode === "amrap"
+                  ? { ...current, duration: update(current.duration) }
+                  : current,
+              )
+            }
           />
         )}
         {settings.mode === "forTime" && (
@@ -37,9 +44,12 @@ export function Setup({ settings, onChange, onStart }: SetupProps) {
               <input
                 type="checkbox"
                 checked={settings.cap !== null}
-                onChange={(event) =>
-                  onChange({ ...settings, cap: event.currentTarget.checked ? 0 : null })
-                }
+                onChange={(event) => {
+                  const cap = event.currentTarget.checked ? 0 : null;
+                  onChange((current) =>
+                    current.mode === "forTime" ? { ...current, cap } : current,
+                  );
+                }}
               />
             </label>
             {settings.cap !== null && (
@@ -47,7 +57,13 @@ export function Setup({ settings, onChange, onStart }: SetupProps) {
                 label="Cap duration"
                 value={settings.cap}
                 error={errors.cap}
-                onChange={(cap) => onChange({ ...settings, cap })}
+                onChange={(update) =>
+                  onChange((current) =>
+                    current.mode === "forTime" && current.cap !== null
+                      ? { ...current, cap: update(current.cap) }
+                      : current,
+                  )
+                }
               />
             )}
           </>
@@ -58,13 +74,23 @@ export function Setup({ settings, onChange, onStart }: SetupProps) {
               label="Interval length"
               value={settings.interval}
               error={errors.interval}
-              onChange={(interval) => onChange({ ...settings, interval })}
+              onChange={(update) =>
+                onChange((current) =>
+                  current.mode === "emom"
+                    ? { ...current, interval: update(current.interval) }
+                    : current,
+                )
+              }
             />
             <NumberWheel
               label="Intervals"
               value={settings.intervals}
               error={errors.intervals}
-              onChange={(intervals) => onChange({ ...settings, intervals })}
+              onChange={(intervals) =>
+                onChange((current) =>
+                  current.mode === "emom" ? { ...current, intervals } : current,
+                )
+              }
             />
           </>
         )}
@@ -77,13 +103,21 @@ export function Setup({ settings, onChange, onStart }: SetupProps) {
                   label="Work seconds"
                   value={settings.work}
                   error={errors.work}
-                  onChange={(work) => onChange({ ...settings, work })}
+                  onChange={(work) =>
+                    onChange((current) =>
+                      current.mode === "tabata" ? { ...current, work } : current,
+                    )
+                  }
                 />
                 <NumberWheel
                   label="Rest seconds"
                   value={settings.rest}
                   error={errors.rest}
-                  onChange={(rest) => onChange({ ...settings, rest })}
+                  onChange={(rest) =>
+                    onChange((current) =>
+                      current.mode === "tabata" ? { ...current, rest } : current,
+                    )
+                  }
                 />
               </div>
             </fieldset>
@@ -91,7 +125,11 @@ export function Setup({ settings, onChange, onStart }: SetupProps) {
               label="Rounds"
               value={settings.rounds}
               error={errors.rounds}
-              onChange={(rounds) => onChange({ ...settings, rounds })}
+              onChange={(rounds) =>
+                onChange((current) =>
+                  current.mode === "tabata" ? { ...current, rounds } : current,
+                )
+              }
             />
           </>
         )}
@@ -109,13 +147,13 @@ type DurationFieldProps = {
   label: string;
   value: number;
   error?: string;
-  onChange: (value: number) => void;
+  onChange: (update: (value: number) => number) => void;
 };
 
 function DurationField({ label, value, error, onChange }: DurationFieldProps) {
   const errorId = useId();
   const minutes = Math.floor(value / 60);
-  const seconds = value % 60;
+  const maxMinutes = Math.floor(Number.MAX_SAFE_INTEGER / 60);
 
   return (
     <fieldset className="setting">
@@ -124,15 +162,22 @@ function DurationField({ label, value, error, onChange }: DurationFieldProps) {
         <NumberWheel
           label="Minutes"
           value={minutes}
+          max={maxMinutes}
           describedBy={error && errorId}
-          onChange={(next) => onChange(next * 60 + seconds)}
+          onChange={(next) =>
+            onChange((current) => Math.min(Number.MAX_SAFE_INTEGER, next * 60 + (current % 60)))
+          }
         />
         <NumberWheel
           label="Seconds"
-          value={seconds}
-          max={59}
+          value={value % 60}
+          max={minutes === maxMinutes ? Number.MAX_SAFE_INTEGER % 60 : 59}
           describedBy={error && errorId}
-          onChange={(next) => onChange(minutes * 60 + next)}
+          onChange={(next) =>
+            onChange((current) =>
+              Math.min(Number.MAX_SAFE_INTEGER, Math.floor(current / 60) * 60 + next),
+            )
+          }
         />
       </div>
       {error && (
@@ -141,111 +186,5 @@ function DurationField({ label, value, error, onChange }: DurationFieldProps) {
         </p>
       )}
     </fieldset>
-  );
-}
-
-type NumberWheelProps = {
-  label: string;
-  value: number;
-  max?: number;
-  error?: string;
-  describedBy?: string;
-  onChange: (value: number) => void;
-};
-
-function NumberWheel({
-  label,
-  value,
-  max = Number.MAX_SAFE_INTEGER,
-  error,
-  describedBy,
-  onChange,
-}: NumberWheelProps) {
-  const errorId = useId();
-  const input = useRef<HTMLInputElement>(null);
-  const gesture = useRef<{
-    pointerId: number;
-    startY: number;
-    startValue: number;
-    dragging: boolean;
-  } | null>(null);
-  const suppressClick = useRef(false);
-  const [draft, setDraft] = useState<string | null>(null);
-  const clamp = (value: number) => Math.min(max, Math.max(0, Math.trunc(value)));
-
-  return (
-    <div className="wheel-field">
-      <label
-        className="wheel"
-        onPointerDown={(event) => {
-          if (!event.isPrimary || event.button !== 0) return;
-          suppressClick.current = false;
-          gesture.current = {
-            pointerId: event.pointerId,
-            startY: event.clientY,
-            startValue: value,
-            dragging: false,
-          };
-        }}
-        onPointerMove={(event) => {
-          const current = gesture.current;
-          if (!current || event.pointerId !== current.pointerId) return;
-          const distance = current.startY - event.clientY;
-          if (!current.dragging) {
-            if (Math.abs(distance) < 6) return;
-            current.dragging = true;
-            suppressClick.current = true;
-            event.currentTarget.setPointerCapture(event.pointerId);
-            input.current?.blur();
-          }
-          const next = clamp(current.startValue + Math.trunc(distance / 30));
-          if (next !== value) onChange(next);
-        }}
-        onPointerUp={() => {
-          gesture.current = null;
-        }}
-        onPointerCancel={() => {
-          gesture.current = null;
-        }}
-        onLostPointerCapture={() => {
-          gesture.current = null;
-        }}
-        onClickCapture={(event) => {
-          if (!suppressClick.current) return;
-          event.preventDefault();
-          event.stopPropagation();
-          suppressClick.current = false;
-        }}
-      >
-        <span className="wheel-neighbor" aria-hidden="true">
-          {value > 0 ? value - 1 : " "}
-        </span>
-        <input
-          ref={input}
-          type="number"
-          inputMode="numeric"
-          min={0}
-          max={max}
-          value={draft ?? value}
-          aria-invalid={Boolean(error || describedBy) || undefined}
-          aria-describedby={error ? errorId : describedBy}
-          onBlur={() => setDraft(null)}
-          onChange={(event) => {
-            const next = clamp(event.currentTarget.valueAsNumber || 0);
-            setDraft(event.currentTarget.value === "" ? "" : String(next));
-            onChange(next);
-          }}
-        />
-        <span className="wheel-neighbor" aria-hidden="true">
-          {value < max ? value + 1 : " "}
-        </span>
-        <span className="wheel-label">{label}</span>
-      </label>
-      {error && (
-        <p className="error" role="alert" id={errorId}>
-          {error}
-        </p>
-      )}
-    </div>
   );
 }

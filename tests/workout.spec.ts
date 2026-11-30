@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { setWheel } from "./wheel";
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: 0 });
@@ -8,9 +9,12 @@ test.beforeEach(async ({ page }) => {
 
 test("runs AMRAP from setup to a result with the final round count", async ({ page }) => {
   await page.getByRole("button", { name: /AMRAP/ }).click();
-  await expect(page.getByRole("spinbutton", { name: "Minutes" })).toHaveValue("10");
-  await page.getByRole("spinbutton", { name: "Minutes" }).fill("0");
-  await page.getByRole("spinbutton", { name: "Seconds" }).fill("4");
+  await expect(page.getByRole("spinbutton", { name: "Minutes" })).toHaveAttribute(
+    "aria-valuenow",
+    "10",
+  );
+  await setWheel(page.getByRole("spinbutton", { name: "Minutes" }), 0);
+  await setWheel(page.getByRole("spinbutton", { name: "Seconds" }), 4);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("timer")).toHaveText("00:10");
   await page.clock.runFor(10_000);
@@ -28,7 +32,7 @@ test("counts up in For Time and ends automatically at the optional cap", async (
   const cap = page.getByRole("checkbox", { name: "Time cap" });
   await expect(cap).not.toBeChecked();
   await cap.check();
-  await page.getByRole("spinbutton", { name: "Seconds" }).fill("3");
+  await setWheel(page.getByRole("spinbutton", { name: "Seconds" }), 3);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(11_000);
@@ -61,12 +65,12 @@ test("shows the last EMOM interval until its full duration has elapsed", async (
   const minutes = page.getByRole("spinbutton", { name: "Minutes" });
   const seconds = page.getByRole("spinbutton", { name: "Seconds" });
   const intervals = page.getByRole("spinbutton", { name: "Intervals" });
-  await expect(minutes).toHaveValue("1");
-  await expect(seconds).toHaveValue("0");
-  await expect(intervals).toHaveValue("10");
-  await minutes.fill("0");
-  await seconds.fill("2");
-  await intervals.fill("2");
+  await expect(minutes).toHaveAttribute("aria-valuenow", "1");
+  await expect(seconds).toHaveAttribute("aria-valuenow", "0");
+  await expect(intervals).toHaveAttribute("aria-valuenow", "10");
+  await setWheel(minutes, 0);
+  await setWheel(seconds, 2);
+  await setWheel(intervals, 2);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(10_000);
@@ -85,12 +89,12 @@ test("shows Tabata work and rest and finishes at the end of the last work period
   const work = page.getByRole("spinbutton", { name: "Work seconds" });
   const rest = page.getByRole("spinbutton", { name: "Rest seconds" });
   const rounds = page.getByRole("spinbutton", { name: "Rounds" });
-  await expect(work).toHaveValue("20");
-  await expect(rest).toHaveValue("10");
-  await expect(rounds).toHaveValue("8");
-  await work.fill("2");
-  await rest.fill("1");
-  await rounds.fill("2");
+  await expect(work).toHaveAttribute("aria-valuenow", "20");
+  await expect(rest).toHaveAttribute("aria-valuenow", "10");
+  await expect(rounds).toHaveAttribute("aria-valuenow", "8");
+  await setWheel(work, 2);
+  await setWheel(rest, 1);
+  await setWheel(rounds, 2);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(10_000);
@@ -122,22 +126,45 @@ test("saves Stopped early using the elapsed time when the confirmation opened", 
   await expect(page.getByText("00:02", { exact: true })).toBeVisible();
 });
 
-test("swipes a duration wheel and returns to the same edits after canceling", async ({ page }) => {
+test("settles a scrolled duration wheel and keeps edits after canceling", async ({ page }) => {
   await page.getByRole("button", { name: /AMRAP/ }).click();
   const seconds = page.getByRole("spinbutton", { name: "Seconds" });
-  const wheel = await seconds.boundingBox();
-  if (!wheel) throw new Error("Seconds wheel is missing");
-  await page.mouse.move(wheel.x + wheel.width / 2, wheel.y + wheel.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(wheel.x + wheel.width / 2, wheel.y + wheel.height / 2 - 32, { steps: 4 });
-  await page.mouse.up();
-  await expect(seconds).toHaveValue("1");
+  await seconds.evaluate((element) => {
+    element.scrollTop = 36;
+  });
+  await expect(seconds).toHaveAttribute("aria-valuenow", "1");
+  await expect.poll(() => seconds.evaluate((element) => element.scrollTop)).toBe(44);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(4_000);
   await page.getByRole("button", { name: "Cancel" }).click();
-  await expect(seconds).toHaveValue("1");
-  await expect(page.getByRole("spinbutton", { name: "Minutes" })).toHaveValue("10");
+  await expect(seconds).toHaveAttribute("aria-valuenow", "1");
+  await expect(page.getByRole("spinbutton", { name: "Minutes" })).toHaveAttribute(
+    "aria-valuenow",
+    "10",
+  );
+});
+
+test("keeps concurrent wheel edits and scrolls past the first range", async ({ page }) => {
+  await page.getByRole("button", { name: /EMOM/ }).click();
+  const minutes = page.getByRole("spinbutton", { name: "Minutes" });
+  const seconds = page.getByRole("spinbutton", { name: "Seconds" });
+  await page
+    .getByRole("spinbutton", { name: /Minutes|Seconds/ })
+    .evaluateAll(([minutes, seconds]) => {
+      minutes.scrollTop = minutes.scrollHeight;
+      seconds.scrollTop = 44;
+    });
+  await expect(minutes).toHaveAttribute("aria-valuenow", "240");
+  await expect(seconds).toHaveAttribute("aria-valuenow", "1");
+  await expect.poll(() => minutes.evaluate((element) => element.scrollTop)).toBe(120 * 44);
+  await page.getByRole("button", { name: "Increase minutes" }).tap();
+  await expect(minutes).toHaveAttribute("aria-valuenow", "241");
+  await expect(seconds).toHaveAttribute("aria-valuenow", "1");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(minutes).toHaveAttribute("aria-valuenow", "241");
+  await expect(seconds).toHaveAttribute("aria-valuenow", "1");
 });
 
 test("reports the mute setting and keeps it while moving into a workout", async ({ page }) => {
@@ -158,8 +185,8 @@ test("reports the mute setting and keeps it while moving into a workout", async 
 
 test("shows inline errors for zero EMOM duration and interval count", async ({ page }) => {
   await page.getByRole("button", { name: /EMOM/ }).click();
-  await page.getByRole("spinbutton", { name: "Minutes" }).fill("0");
-  await page.getByRole("spinbutton", { name: "Intervals" }).fill("0");
+  await setWheel(page.getByRole("spinbutton", { name: "Minutes" }), 0);
+  await setWheel(page.getByRole("spinbutton", { name: "Intervals" }), 0);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("alert")).toHaveText([
     "Enter a duration greater than zero.",
