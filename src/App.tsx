@@ -3,6 +3,7 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { History } from "./History";
 import { InstallGuide } from "./InstallGuide";
 import { offlineStatus } from "./offline";
+import { OfflineIndicator } from "./OfflineIndicator";
 import { Setup } from "./Setup";
 import { useOfflinePreparation } from "./useOfflinePreparation";
 import { useWorkoutSession } from "./useWorkoutSession";
@@ -117,29 +118,23 @@ export function App() {
     <main className="app">
       <header className="topbar">
         <span className="wordmark">Kronotto</span>
-        <button
-          className="sound-toggle"
-          type="button"
-          aria-label="Mute workout sounds"
-          aria-pressed={muted}
-          disabled={!snapshot}
-          onClick={() => {
-            if (muted) unlockSound();
-            void session.setMuted(!muted);
-          }}
-        >
-          Sound {muted ? "off" : "on"}
-        </button>
+        <div className="header-controls">
+          <button
+            className="sound-toggle"
+            type="button"
+            aria-label="Mute workout sounds"
+            aria-pressed={muted}
+            disabled={!snapshot}
+            onClick={() => {
+              if (muted) unlockSound();
+              void session.setMuted(!muted);
+            }}
+          >
+            Sound {muted ? "off" : "on"}
+          </button>
+          {snapshot && !settings && !historyOpen && <OfflineIndicator state={offline} />}
+        </div>
       </header>
-      <p className="offline-status" role="status" data-offline={offline}>
-        <span>
-          {offline === "ready"
-            ? "Offline ready"
-            : offline === "failed"
-              ? "Offline unavailable"
-              : "Preparing offline use…"}
-        </span>
-      </p>
       {error && <p role="alert">Couldn’t access workout storage. Reload to try again.</p>}
       {!snapshot ? (
         !error && <p role="status">Loading workouts…</p>

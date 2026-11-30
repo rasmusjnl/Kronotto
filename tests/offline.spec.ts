@@ -2,14 +2,14 @@ import { expect, test } from "@playwright/test";
 
 test("relaunches offline and keeps workout results and settings", async ({ context, page }) => {
   await page.goto("./");
-  await expect(page.getByRole("status").getByText("Offline ready", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Offline ready", exact: true })).toBeVisible();
   await context.setOffline(true);
   await page.close();
   await context.clock.install({ time: 0 });
   await context.clock.pauseAt(1_000);
   const reopened = await context.newPage();
   await reopened.goto("./");
-  await expect(reopened.getByText("Offline ready", { exact: true })).toBeVisible();
+  await expect(reopened.getByRole("button", { name: "Offline ready", exact: true })).toBeVisible();
   const networkAvailable = await reopened.evaluate(() =>
     fetch("./offline-network-probe", { cache: "no-store" }).then(
       () => true,
@@ -25,9 +25,11 @@ test("relaunches offline and keeps workout results and settings", async ({ conte
   await expect(reopened.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await context.clock.runFor(10_000);
   await reopened.getByRole("button", { name: "+1 round" }).click();
+  await expect(reopened.getByRole("button", { name: /offline/i })).toHaveCount(0);
   await expect(reopened.getByText("1 round", { exact: true })).toBeVisible();
   await context.clock.runFor(3_000);
   await expect(reopened.getByRole("heading", { name: "Completed" })).toBeVisible();
+  await expect(reopened.getByRole("button", { name: /offline/i })).toHaveCount(0);
   await reopened.getByRole("button", { name: "Done" }).click();
   await reopened.getByRole("button", { name: "History", exact: true }).click();
   await expect(reopened.getByRole("list", { name: "Saved workouts" })).toContainText("1 round");
@@ -51,29 +53,34 @@ test("checks that the launch cache is complete and repairs missing resources onl
   page,
 }) => {
   await page.goto("./");
-  await expect(page.getByText("Offline ready", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Offline ready", exact: true })).toBeVisible();
   await page.evaluate(async () => {
     const icon = new URL("./icon-192.png", location.href);
     for (const name of await caches.keys()) await (await caches.open(name)).delete(icon);
   });
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByText("Offline ready", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Offline ready", exact: true })).toBeVisible();
   await page.evaluate(async () => {
     const stylesheet = document.querySelector<HTMLLinkElement>("link[rel=stylesheet]");
     if (!stylesheet) throw new Error("Missing launch stylesheet");
     for (const name of await caches.keys()) await (await caches.open(name)).delete(stylesheet.href);
   });
   await page.reload();
-  await expect(page.getByText("Offline unavailable", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Offline unavailable", exact: true }).tap();
+  await expect(
+    page.getByText("Offline setup couldn’t finish. Open Kronotto online and try again.", {
+      exact: true,
+    }),
+  ).toBeVisible();
   await context.setOffline(false);
   await page.reload();
-  await expect(page.getByText("Offline ready", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Offline ready", exact: true })).toBeVisible();
 });
 
 test("recovers an expired Time cap offline and saves it once", async ({ context, page }) => {
   await page.goto("./");
-  await expect(page.getByText("Offline ready", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Offline ready", exact: true })).toBeVisible();
   await context.setOffline(true);
   await context.clock.install({ time: 0 });
   await context.clock.pauseAt(1_000);
@@ -102,4 +109,65 @@ test("recovers an expired Time cap offline and saves it once", async ({ context,
   const entries = reopened.getByRole("list", { name: "Saved workouts" }).getByRole("listitem");
   await expect(entries).toHaveCount(1);
   await expect(entries.first()).toContainText("Time cap");
+});
+
+test("explains offline readiness on tap and only shows the button on the mode picker", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const phone = page.getByRole("button", { name: "Offline ready" });
+  const explanation = page.getByText("Ready to open and run workouts offline.", { exact: true });
+  const offlineButton = page.getByRole("button", { name: /offline/i });
+  await expect(phone).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mute workout sounds" })).toBeVisible();
+  await expect(explanation).toBeHidden();
+  await phone.tap();
+  await expect(phone).toHaveAttribute("aria-expanded", "true");
+  await expect(explanation).toBeVisible();
+
+  await phone.press("Escape");
+  await expect(explanation).toBeHidden();
+  await phone.tap();
+  await page.getByText("Kronotto", { exact: true }).tap();
+  await expect(phone).toHaveAttribute("aria-expanded", "false");
+
+  await page.getByRole("button", { name: /AMRAP/ }).tap();
+  await expect(offlineButton).toHaveCount(0);
+  await page.getByRole("button", { name: "Start", exact: true }).tap();
+  await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
+  await expect(offlineButton).toHaveCount(0);
+  await page.getByRole("button", { name: "Cancel", exact: true }).tap();
+  await page.getByRole("button", { name: /All modes/ }).tap();
+  await expect(phone).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("button", { name: "History", exact: true }).tap();
+  await expect(offlineButton).toHaveCount(0);
+});
+
+test("explains preparation and updates the open explanation when offline is ready", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const workers = navigator.serviceWorker;
+    const register = workers.register.bind(workers);
+    workers.register = (...args) =>
+      new Promise((resolve) => {
+        window.addEventListener(
+          "test:start-offline-preparation",
+          () => resolve(register(...args)),
+          {
+            once: true,
+          },
+        );
+      });
+  });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Preparing for offline use" }).tap();
+  const explanation = page.getByRole("status");
+  await expect(explanation).toHaveText("Kronotto is preparing to work offline.");
+  await page.evaluate(() => window.dispatchEvent(new Event("test:start-offline-preparation")));
+  await expect(page.getByRole("button", { name: "Offline ready" })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await expect(explanation).toHaveText("Ready to open and run workouts offline.");
 });

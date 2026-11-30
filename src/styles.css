@@ -86,17 +86,46 @@ h1 {
   border-bottom: 1px solid var(--border);
 }
 
-.offline-status {
-  margin-top: 0.55rem;
-  color: var(--muted);
-  font-size: 0.82rem;
-  font-weight: 650;
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 
-.offline-status[data-offline="ready"] {
+.offline-indicator {
+  position: relative;
+}
+
+.offline-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--muted);
+}
+
+.offline-button[data-preparation="ready"] {
   color: var(--lime);
 }
 
+.offline-button[data-preparation="failed"] {
+  color: var(--orange);
+}
+
+.offline-explanation {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  width: min(15rem, calc(100vw - 2.5rem));
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--surface);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
 .wordmark {
   display: inline-flex;
   align-items: center;
