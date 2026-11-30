@@ -211,6 +211,11 @@ export function useWorkoutSession() {
     view,
     error,
     start,
+    skipCountdown: () => {
+      if (active?.stage !== "countdown") return;
+      const nowMs = workoutTimeMs();
+      void change((store) => store.advance(active.id, nowMs, true));
+    },
     loadHistory,
     setMuted: (muted: boolean) => change((store) => store.setMuted(muted)),
     dismissResult: (id: string) => change((store) => store.dismissResult(id)),

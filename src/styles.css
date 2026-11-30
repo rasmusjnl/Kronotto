@@ -399,6 +399,19 @@ h1 {
   line-height: 1;
 }
 
+.countdown-clock {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.countdown-clock-label {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 650;
+  letter-spacing: normal;
+  line-height: 1.25;
+}
+
 .round-count,
 .secondary-time {
   color: var(--muted);

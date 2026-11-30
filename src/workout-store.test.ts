@@ -47,6 +47,20 @@ it("recovers edits from an interrupted countdown without starting a workout", as
   expect((await reopened.refresh(200_000)).snapshot.recoveredSetup).toEqual(settings);
 });
 
+it("persists a skipped countdown once and remembers its settings", async () => {
+  const store = await connect(crypto.randomUUID());
+  const settings = { mode: "emom", interval: 30, intervals: 4 } as const;
+  await store.start("emom", settings, 0);
+  await store.advance("emom", 3_000, true);
+  const repeated = await store.advance("emom", 6_000, true);
+
+  expect(repeated.changed).toBe(false);
+  expect(repeated.snapshot).toMatchObject({
+    active: { stage: "active", workout: { startsAtMs: 3_000 } },
+    lastSettings: { emom: settings },
+  });
+});
+
 it("remembers settings that reached the workout and the latest mute setting", async () => {
   const name = crypto.randomUUID();
   const store = await connect(name);

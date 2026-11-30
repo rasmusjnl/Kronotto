@@ -219,9 +219,10 @@ export function App() {
         <section className="workout countdown">
           <span className="mode-name">{modeNames[settings.mode]}</span>
           <h1>Get ready</h1>
-          <div className="clock" role="timer">
-            {formatTime(view.remainingMs, "up")}
-          </div>
+          <button type="button" className="clock countdown-clock" onClick={session.skipCountdown}>
+            <span role="timer">{formatTime(view.remainingMs, "up")}</span>
+            <span className="countdown-clock-label">Skip countdown</span>
+          </button>
           <footer className="actions">
             <button type="button" onClick={() => discard("countdown")}>
               Cancel

@@ -7,6 +7,23 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
+test("starts immediately when the countdown clock is tapped and resumes after reload", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: /For Time/ }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
+  await page.clock.runFor(3_000);
+  await expect(page.getByRole("timer")).toHaveText("00:07");
+  await page.getByRole("button", { name: /Skip countdown/ }).tap();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(page.getByRole("timer")).toHaveText("00:00");
+  await page.clock.runFor(2_000);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(page.getByRole("timer")).toHaveText("00:02");
+});
+
 test("restores a paused AMRAP with its round count after reload", async ({ page }) => {
   await page.getByRole("button", { name: /AMRAP/ }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();

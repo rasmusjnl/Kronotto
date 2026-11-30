@@ -200,8 +200,18 @@ export function countdownElapsed(active: ActiveWorkout, nowMs: number) {
   return active.stage === "countdown" && nowMs >= active.workout.startsAtMs;
 }
 
-export function advanceCountdown(active: ActiveWorkout, nowMs: number): ActiveWorkout {
-  return countdownElapsed(active, nowMs) ? { ...active, stage: "active" } : active;
+export function advanceCountdown(
+  active: ActiveWorkout,
+  nowMs: number,
+  skip = false,
+): ActiveWorkout {
+  if (active.stage !== "countdown" || (!skip && !countdownElapsed(active, nowMs))) return active;
+  const { workout } = active;
+  return {
+    ...active,
+    stage: "active",
+    workout: { ...workout, startsAtMs: Math.min(nowMs, workout.startsAtMs) },
+  };
 }
 
 export function readActiveWorkout(active: ActiveWorkout, nowMs: number): WorkoutView {

@@ -137,11 +137,11 @@ export async function openWorkoutStore(name = "kronotto") {
           ? { ...snapshot, active: null, recoveredSetup: active.workout.settings }
           : snapshot;
       }),
-    advance: (id: string, nowMs: number) =>
+    advance: (id: string, nowMs: number, skip = false) =>
       transact((snapshot, history) => {
         const active = snapshot.active;
         if (active?.id !== id) return snapshot;
-        const next = advanceCountdown(active, nowMs);
+        const next = advanceCountdown(active, nowMs, skip);
         if (next === active) return snapshot;
         const { settings } = active.workout;
         return saveIfFinished(
