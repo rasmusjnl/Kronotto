@@ -435,6 +435,18 @@ h1 {
   padding-top: 1.15rem;
 }
 
+.planned-duration {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+
+.planned-duration strong {
+  color: #f4f6ec;
+  font-variant-numeric: tabular-nums;
+}
+
 .action-row {
   display: flex;
   flex-wrap: wrap;

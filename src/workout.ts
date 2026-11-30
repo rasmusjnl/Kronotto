@@ -129,7 +129,7 @@ export function readWorkout(workout: Workout, nowMs: number) {
 
   const elapsedMs = (workout.pausedAtMs ?? workout.exitAtMs ?? nowMs) - workout.startsAtMs;
   const { settings } = workout;
-  const duration = durationOf(settings);
+  const duration = workoutDurationMs(settings);
   if (duration !== null && elapsedMs >= duration) {
     const outcome = settings.mode === "forTime" ? "Time cap" : "Completed";
     return { status: "result", outcome, elapsedMs: duration, rounds: workout.rounds } as const;
@@ -299,7 +299,7 @@ export function getWorkoutCue(
   }
 }
 
-function durationOf(settings: Settings): number | null {
+export function workoutDurationMs(settings: Settings): number | null {
   switch (settings.mode) {
     case "amrap":
       return settings.duration * 1_000;

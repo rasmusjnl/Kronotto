@@ -94,6 +94,8 @@ test("pauses and resumes an uncapped For Time workout before finishing", async (
 
 test("shows the last EMOM interval until its full duration has elapsed", async ({ page }) => {
   await page.getByRole("button", { name: /EMOM/ }).click();
+  const total = page.getByText(/^Planned total/);
+  await expect(total).toHaveText("Planned total 10:00");
   const minutes = page.getByRole("spinbutton", { name: "Minutes" });
   const seconds = page.getByRole("spinbutton", { name: "Seconds" });
   const intervals = page.getByRole("spinbutton", { name: "Intervals" });
@@ -101,8 +103,11 @@ test("shows the last EMOM interval until its full duration has elapsed", async (
   await expect(seconds).toHaveAttribute("aria-valuenow", "0");
   await expect(intervals).toHaveAttribute("aria-valuenow", "10");
   await setWheel(minutes, 0);
+  await expect(total).toHaveText("Planned total —");
   await setWheel(seconds, 2);
+  await expect(total).toHaveText("Planned total 00:20");
   await setWheel(intervals, 2);
+  await expect(total).toHaveText("Planned total 00:04");
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(10_000);
@@ -118,6 +123,8 @@ test("shows Tabata work and rest and finishes at the end of the last work period
   page,
 }) => {
   await page.getByRole("button", { name: /Tabata/ }).click();
+  const total = page.getByText(/^Planned total/);
+  await expect(total).toHaveText("Planned total 03:50");
   const work = page.getByRole("spinbutton", { name: "Work seconds" });
   const rest = page.getByRole("spinbutton", { name: "Rest seconds" });
   const rounds = page.getByRole("spinbutton", { name: "Rounds" });
@@ -125,8 +132,11 @@ test("shows Tabata work and rest and finishes at the end of the last work period
   await expect(rest).toHaveAttribute("aria-valuenow", "10");
   await expect(rounds).toHaveAttribute("aria-valuenow", "8");
   await setWheel(work, 2);
+  await expect(total).toHaveText("Planned total 01:26");
   await setWheel(rest, 1);
+  await expect(total).toHaveText("Planned total 00:23");
   await setWheel(rounds, 2);
+  await expect(total).toHaveText("Planned total 00:05");
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await page.clock.runFor(10_000);

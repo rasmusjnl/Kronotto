@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { NumberWheel } from "./NumberWheel";
-import { validateSettings, type Settings } from "./workout";
+import { validateSettings, workoutDurationMs, type Settings } from "./workout";
+import { formatTime } from "./workout-display";
 
 type SetupProps = {
   settings: Settings;
@@ -10,7 +11,11 @@ type SetupProps = {
 
 export function Setup({ settings, onChange, onStart }: SetupProps) {
   const [submitted, setSubmitted] = useState(false);
-  const errors = submitted ? validateSettings(settings) : {};
+  const validationErrors = validateSettings(settings);
+  const canStart = Object.keys(validationErrors).length === 0;
+  const errors = submitted ? validationErrors : {};
+  const plannedDuration =
+    settings.mode === "emom" || settings.mode === "tabata" ? workoutDurationMs(settings) : null;
 
   return (
     <form
@@ -19,7 +24,7 @@ export function Setup({ settings, onChange, onStart }: SetupProps) {
       onSubmit={(event) => {
         event.preventDefault();
         setSubmitted(true);
-        if (Object.keys(validateSettings(settings)).length === 0) onStart();
+        if (canStart) onStart();
       }}
     >
       <div className="settings">
@@ -137,6 +142,11 @@ export function Setup({ settings, onChange, onStart }: SetupProps) {
         )}
       </div>
       <footer className="actions">
+        {plannedDuration !== null && (
+          <p className="planned-duration">
+            Planned total <strong>{canStart ? formatTime(plannedDuration) : "—"}</strong>
+          </p>
+        )}
         <button className="primary" type="submit">
           Start
         </button>
