@@ -45,12 +45,26 @@ test("relaunches offline and keeps workout results and settings", async ({ conte
 
 test("shows how to add Kronotto to the iPhone Home Screen", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: "Add to Home Screen" }).click();
+  const phone = page.getByRole("button", { name: "Offline ready" });
+  const install = page.getByRole("button", { name: "Add to Home Screen" });
+  await expect(phone).toBeVisible();
+  await expect(install).toBeHidden();
+  await phone.tap();
+  await install.tap();
   const guide = page.getByRole("dialog", { name: "Add to Home Screen" });
   await expect(guide.getByText(/Open Kronotto from your Home Screen/)).toBeVisible();
   await expect(guide).toContainText("Offline ready");
   await guide.getByRole("button", { name: "Done" }).click();
   await expect(guide).toHaveCount(0);
+  await expect(install).toBeVisible();
+  await install.press("Enter");
+  await expect(guide).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(guide).toHaveCount(0);
+  await expect(install).toBeVisible();
+  await install.press("Escape");
+  await expect(install).toBeHidden();
+  await expect(phone).toBeFocused();
 });
 
 test("checks that the launch cache is complete and repairs missing resources online", async ({

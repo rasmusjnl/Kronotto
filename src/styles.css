@@ -114,7 +114,7 @@ h1 {
   color: var(--orange);
 }
 
-.offline-explanation {
+.offline-panel {
   position: absolute;
   z-index: 1;
   top: calc(100% + 0.45rem);
@@ -501,11 +501,9 @@ dialog p {
 }
 
 .install-button {
-  display: block;
-  margin: 0.35rem auto 0;
-  border-color: transparent;
-  background: transparent;
-  color: var(--muted);
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.55rem;
 }
 
 .install-steps {

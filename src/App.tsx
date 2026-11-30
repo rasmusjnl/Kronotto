@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { History } from "./History";
-import { InstallGuide } from "./InstallGuide";
 import { offlineStatus } from "./offline";
 import { OfflineIndicator } from "./OfflineIndicator";
 import { Setup } from "./Setup";
@@ -182,7 +181,6 @@ export function App() {
           <button className="history-button" type="button" onClick={() => setHistoryOpen(true)}>
             History
           </button>
-          <InstallGuide />
         </section>
       ) : !view ? (
         <>

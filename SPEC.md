@@ -1,6 +1,6 @@
 # Kronotto v1 build spec
 
-Kronotto is an iPhone-first CrossFit timer. Ship it as an installable PWA at a free, host-provided HTTPS address. Include a short Add to Home Screen guide and show **Offline ready** once the app is ready to launch and run workouts offline. Store settings, the active workout, and history on the device. Accounts, sync, and App Store distribution are outside v1.
+Kronotto is an iPhone-first CrossFit timer. Ship it as an installable PWA at a free, host-provided HTTPS address. Include a short **Add to Home Screen** guide in the phone icon’s offline status panel on the mode picker. Show **Offline ready** once the app is ready to launch and run workouts offline. Store settings, the active workout, and history on the device. Accounts, sync, and App Store distribution are outside v1.
 
 ## Technical approach
 

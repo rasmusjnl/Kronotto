@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { InstallGuide } from "./InstallGuide";
 import { type Preparation } from "./offline";
 
 const descriptions: Record<Preparation, { label: string; explanation: string }> = {
@@ -19,6 +20,8 @@ const descriptions: Record<Preparation, { label: string; explanation: string }> 
 export function OfflineIndicator({ state }: { state: Preparation }) {
   const [expanded, setExpanded] = useState(false);
   const disclosure = useRef<HTMLDivElement>(null);
+  const phone = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
   const explanationId = useId();
   const { label, explanation } = descriptions[state];
 
@@ -30,7 +33,10 @@ export function OfflineIndicator({ state }: { state: Preparation }) {
       }
     }
     function dismissOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setExpanded(false);
+      if (event.key !== "Escape") return;
+      if (event.target instanceof Element && event.target.closest("dialog")) return;
+      setExpanded(false);
+      if (disclosure.current?.contains(document.activeElement)) phone.current?.focus();
     }
     document.addEventListener("pointerdown", dismissOnOutsideTap);
     document.addEventListener("keydown", dismissOnEscape);
@@ -43,12 +49,13 @@ export function OfflineIndicator({ state }: { state: Preparation }) {
   return (
     <div className="offline-indicator" ref={disclosure}>
       <button
+        ref={phone}
         className="offline-button"
         type="button"
         data-preparation={state}
         aria-label={label}
         aria-expanded={expanded}
-        aria-controls={explanationId}
+        aria-controls={panelId}
         aria-describedby={expanded ? explanationId : undefined}
         onClick={() => setExpanded(!expanded)}
       >
@@ -74,9 +81,12 @@ export function OfflineIndicator({ state }: { state: Preparation }) {
           {state === "failed" && <circle cx="12" cy="15.5" r="1" fill="currentColor" />}
         </svg>
       </button>
-      <p className="offline-explanation" id={explanationId} role="status" hidden={!expanded}>
-        {explanation}
-      </p>
+      <div className="offline-panel" id={panelId} hidden={!expanded}>
+        <p id={explanationId} role="status">
+          {explanation}
+        </p>
+        <InstallGuide />
+      </div>
     </div>
   );
 }
