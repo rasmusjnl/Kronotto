@@ -239,6 +239,10 @@ h1 {
   gap: 0.65rem;
 }
 
+.seconds-toggle {
+  margin-block-start: 0.5rem;
+}
+
 .wheel-label {
   margin-top: 0.25rem;
   color: var(--muted);

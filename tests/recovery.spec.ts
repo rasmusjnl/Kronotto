@@ -33,6 +33,7 @@ test("restores countdown edits after closing the app before the workout starts",
 }) => {
   await page.getByRole("button", { name: /AMRAP/ }).click();
   await setWheel(page.getByRole("spinbutton", { name: "Minutes" }), 2);
+  await page.getByRole("button", { name: "Add seconds" }).click();
   await setWheel(page.getByRole("spinbutton", { name: "Seconds" }), 15);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
@@ -85,6 +86,7 @@ test("returns immediately to the edited setup when reloading during a countdown"
 test("opens setup with the saved settings when repeating a result", async ({ page }) => {
   await page.getByRole("button", { name: /For Time/ }).click();
   await page.getByRole("checkbox", { name: "Time cap" }).check();
+  await page.getByRole("button", { name: "Add seconds" }).click();
   await setWheel(page.getByRole("spinbutton", { name: "Seconds" }), 8);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
@@ -106,6 +108,7 @@ test("reopens an expired For Time workout and lists its cap result only once", a
 }) => {
   await page.getByRole("button", { name: /For Time/ }).click();
   await page.getByRole("checkbox", { name: "Time cap" }).check();
+  await page.getByRole("button", { name: "Add seconds" }).click();
   await setWheel(page.getByRole("spinbutton", { name: "Seconds" }), 5);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
@@ -244,6 +247,7 @@ test("remembers mute and the last settings started in each mode across launches"
   await mute.click();
   await page.getByRole("button", { name: /For Time/ }).click();
   await page.getByRole("checkbox", { name: "Time cap" }).check();
+  await page.getByRole("button", { name: "Add seconds" }).click();
   await setWheel(page.getByRole("spinbutton", { name: "Seconds" }), 9);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
