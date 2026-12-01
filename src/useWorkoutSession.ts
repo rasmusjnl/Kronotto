@@ -42,6 +42,7 @@ export function useWorkoutSession() {
   const channelRef = useRef<BroadcastChannel | null>(null);
   const countdown = useRef<CountdownLock | null>(null);
   const revision = useRef(-1);
+  const foregroundSinceMs = useRef(-Infinity);
   const [snapshot, setSnapshot] = useState<WorkoutSnapshot | null>(null);
   const [nowMs, setNowMs] = useState(workoutTimeMs);
   const [error, setError] = useState(false);
@@ -67,8 +68,9 @@ export function useWorkoutSession() {
       if (!store) return;
       try {
         const mutation = await operation(store);
-        if (store === storeRef.current) apply(mutation);
-        return mutation.snapshot;
+        if (store !== storeRef.current) return;
+        apply(mutation);
+        return mutation;
       } catch {
         if (store === storeRef.current) setError(true);
       }
@@ -133,6 +135,7 @@ export function useWorkoutSession() {
         const wallElapsedMs = Date.now() - hiddenAt.wallMs;
         const workoutElapsedMs = workoutTimeMs() - hiddenAt.workoutMs;
         clockOffsetMs += Math.max(0, wallElapsedMs - workoutElapsedMs);
+        foregroundSinceMs.current = workoutTimeMs();
         hiddenAt = undefined;
       }
       void refresh();
@@ -209,6 +212,8 @@ export function useWorkoutSession() {
   return {
     snapshot,
     view,
+    nowMs,
+    foregroundSinceMs,
     error,
     start,
     skipCountdown: () => {
@@ -224,7 +229,7 @@ export function useWorkoutSession() {
     act: (action: WorkoutAction) => {
       if (!active) return;
       const nowMs = workoutTimeMs();
-      void change((store) => store.act(active.id, action, nowMs, active.confirmation));
+      return change((store) => store.act(active.id, action, nowMs, active.confirmation));
     },
     discard: async (status: "countdown" | "confirming") => {
       if (!active) return false;
@@ -232,7 +237,7 @@ export function useWorkoutSession() {
       const next = await change((store) =>
         store.discard(active.id, status, nowMs, active.confirmation),
       );
-      return Boolean(next && !next.active && !next.result);
+      return Boolean(next && !next.snapshot.active && !next.snapshot.result);
     },
   };
 }

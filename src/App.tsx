@@ -1,14 +1,15 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { History } from "./History";
 import { MoreMenu } from "./MoreMenu";
 import { offlineStatus } from "./offline";
 import { OfflineIndicator } from "./OfflineIndicator";
 import { Setup } from "./Setup";
+import { useForegroundAnimation } from "./useForegroundAnimation";
 import { useOfflinePreparation } from "./useOfflinePreparation";
 import { useWorkoutSession } from "./useWorkoutSession";
 import { canUseWorkoutAction, type Settings, type WorkoutAction } from "./workout";
-import { useWorkoutAudio, useWorkoutWakeLock } from "./workout-device";
+import { useWorkoutAudio, useWorkoutClockAccent, useWorkoutWakeLock } from "./workout-device";
 import { formatTime, modeNames, roundCount } from "./workout-display";
 
 type Mode = Settings["mode"];
@@ -86,13 +87,14 @@ function ExitConfirmation({
 
 export function App() {
   const [draft, setDraft] = useState<Settings | null>(null);
+  const [roundChange, setRoundChange] = useState<{ id: string; foregroundMs: number } | null>(null);
   const [setupMode, setSetupMode] = useState(() => setupModeFromHistory(window.history.state));
   const [historyRoute, setHistoryRoute] = useState(() =>
     historyRouteFromState(window.history.state),
   );
   const pendingNavigation = useRef<PendingNavigation | null>(null);
   const session = useWorkoutSession();
-  const { snapshot, view, error, act } = session;
+  const { snapshot, view, error, act, foregroundSinceMs } = session;
   const offline = offlineStatus(
     useOfflinePreparation(),
     error ? "failed" : snapshot ? "ready" : "pending",
@@ -112,7 +114,42 @@ export function App() {
   const can = (action: WorkoutAction) =>
     view && "phase" in view && canUseWorkoutAction(view, action);
   const unlockSound = useWorkoutAudio(view, muted);
+  const clock = useWorkoutClockAccent(view, active, session.nowMs, foregroundSinceMs);
+  const { target: roundCountElement, play: highlightRoundCount } =
+    useForegroundAnimation<HTMLParagraphElement>(360);
+  const historyScreen = historyRoute?.resultId ? "history-detail" : "history-list";
+  const navigationScreen =
+    snapshot && !view ? (historyRoute ? historyScreen : settings ? "setup" : "picker") : null;
+  const previousScreen = useRef<typeof navigationScreen>(null);
+  const {
+    target: navigationElement,
+    play: animateNavigation,
+    stop: stopNavigationAnimation,
+  } = useForegroundAnimation<HTMLDivElement>(250);
+  const activeId = active?.id;
   useWorkoutWakeLock(view !== null && view.status !== "result");
+
+  useLayoutEffect(() => {
+    const previous = previousScreen.current;
+    previousScreen.current = navigationScreen;
+    if (!navigationScreen) {
+      stopNavigationAnimation();
+    } else if (previous && previous !== navigationScreen) {
+      const goingBack =
+        navigationScreen === "picker" ||
+        (previous === "history-detail" && navigationScreen === "history-list");
+      const offset = goingBack ? -16 : 16;
+      animateNavigation({
+        opacity: [0.55, 1],
+        transform: [`translateX(${offset}px)`, "translateX(0)"],
+      });
+    }
+  }, [animateNavigation, navigationScreen, stopNavigationAnimation]);
+
+  useEffect(() => {
+    if (roundChange?.id === activeId && roundChange?.foregroundMs === foregroundSinceMs.current)
+      highlightRoundCount({ color: ["var(--lime)", "var(--muted)"] });
+  }, [activeId, foregroundSinceMs, highlightRoundCount, roundChange]);
 
   const onNavigation = useEffectEvent((event: PopStateEvent) => {
     const pending = pendingNavigation.current;
@@ -193,6 +230,13 @@ export function App() {
     void session.start(settings);
   }
 
+  async function logRound(action: "addRound" | "undoRound") {
+    const foregroundMs = foregroundSinceMs.current;
+    const mutation = await act(action);
+    const id = mutation?.snapshot.active?.id;
+    if (id && mutation.changed) setRoundChange({ id, foregroundMs });
+  }
+
   function discard(status: "countdown" | "confirming") {
     if (!active) return;
     void session.discard(status).then((removed) => {
@@ -248,47 +292,51 @@ export function App() {
       {error && <p role="alert">Couldn’t access workout storage. Reload to try again.</p>}
       {!snapshot ? (
         !error && <p role="status">Loading workouts…</p>
-      ) : historyRoute && !view ? (
-        <History
-          revision={snapshot.revision}
-          load={session.loadHistory}
-          selectedId={historyRoute.resultId}
-          onSelect={openHistory}
-          onBack={() => {
-            const current = historyRouteFromState(window.history.state);
-            if (current && current.resultId === historyRoute.resultId) navigateBack("back");
-          }}
-          onDone={goToPicker}
-          onRepeat={repeat}
-          onDelete={session.deleteResult}
-        />
-      ) : !settings ? (
-        <section className="picker">
-          <h1>Choose a workout</h1>
-          <div className="mode-list">
-            {initialSettings.map((initial) => (
-              <button
-                className="mode-card"
-                key={initial.mode}
-                type="button"
-                onClick={() => selectMode(initial.mode)}
-              >
-                <strong>{modeNames[initial.mode]}</strong>
-                <span>{modeDescriptions[initial.mode]}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-      ) : !view ? (
-        <>
-          <h1 className="setup-title">{modeNames[settings.mode]}</h1>
-          <Setup
-            settings={settings}
-            onChange={(update) => setDraft((current) => update(current ?? settings))}
-            onBack={goToPicker}
-            onStart={start}
-          />
-        </>
+      ) : !view || !settings ? (
+        <div className="navigation-screen" ref={navigationElement}>
+          {historyRoute ? (
+            <History
+              revision={snapshot.revision}
+              load={session.loadHistory}
+              selectedId={historyRoute.resultId}
+              onSelect={openHistory}
+              onBack={() => {
+                const current = historyRouteFromState(window.history.state);
+                if (current && current.resultId === historyRoute.resultId) navigateBack("back");
+              }}
+              onDone={goToPicker}
+              onRepeat={repeat}
+              onDelete={session.deleteResult}
+            />
+          ) : settings ? (
+            <>
+              <h1 className="setup-title">{modeNames[settings.mode]}</h1>
+              <Setup
+                settings={settings}
+                onChange={(update) => setDraft((current) => update(current ?? settings))}
+                onBack={goToPicker}
+                onStart={start}
+              />
+            </>
+          ) : (
+            <section className="picker">
+              <h1>Choose a workout</h1>
+              <div className="mode-list">
+                {initialSettings.map((initial) => (
+                  <button
+                    className="mode-card"
+                    key={initial.mode}
+                    type="button"
+                    onClick={() => selectMode(initial.mode)}
+                  >
+                    <strong>{modeNames[initial.mode]}</strong>
+                    <span>{modeDescriptions[initial.mode]}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
       ) : view.status === "result" ? (
         result ? (
           <section className="workout result">
@@ -338,7 +386,7 @@ export function App() {
               </span>
             </div>
           )}
-          <div className="clock" role="timer">
+          <div className="clock" role="timer" ref={clock}>
             {settings.mode === "forTime"
               ? formatTime(view.elapsedMs)
               : formatTime(view.remainingMs ?? 0, "up")}
@@ -348,11 +396,15 @@ export function App() {
               Cap remaining <strong>{formatTime(view.remainingMs, "up")}</strong>
             </p>
           )}
-          {settings.mode === "amrap" && <p className="round-count">{roundCount(view.rounds)}</p>}
+          {settings.mode === "amrap" && (
+            <p className="round-count" ref={roundCountElement}>
+              {roundCount(view.rounds)}
+            </p>
+          )}
           {view.status === "paused" && <p className="hold-label">Paused</p>}
           <footer className="actions" inert={view.status === "confirming"}>
             {can("addRound") && (
-              <button className="primary" type="button" onClick={() => act("addRound")}>
+              <button className="primary" type="button" onClick={() => void logRound("addRound")}>
                 +1 round
               </button>
             )}
@@ -377,7 +429,11 @@ export function App() {
                 </button>
               )}
               {can("addRound") && (
-                <button type="button" disabled={!can("undoRound")} onClick={() => act("undoRound")}>
+                <button
+                  type="button"
+                  disabled={!can("undoRound")}
+                  onClick={() => void logRound("undoRound")}
+                >
                   Undo
                 </button>
               )}
