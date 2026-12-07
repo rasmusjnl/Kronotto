@@ -8,7 +8,6 @@ import {
   useState,
 } from "react";
 
-const rowHeight = 44;
 const settleDelay = 160;
 
 // Keep native scroll coordinates small even when a saved setting contains a large value.
@@ -24,18 +23,26 @@ type WheelProps = {
   value: number;
   max?: number;
   error?: string;
-  describedBy?: string;
+  clock?: {
+    custom: boolean;
+    secondsAt: (index: number) => number;
+  };
   onChange: (value: number) => void;
 };
+
+function formatClock(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
 
 export function NumberWheel({
   label,
   value,
   max = Number.MAX_SAFE_INTEGER,
   error,
-  describedBy,
+  clock,
   onChange,
 }: WheelProps) {
+  const rowHeight = clock ? 54 : 44;
   const errorId = useId();
   const [start, setStart] = useState(() => windowStart(value, max));
   const end = Math.min(max, start + scrollWindow);
@@ -46,13 +53,15 @@ export function NumberWheel({
 
   useLayoutEffect(() => {
     if (viewport.current) viewport.current.scrollTop = (selected.current - start) * rowHeight;
-  }, [start]);
+  }, [rowHeight, start]);
 
   useLayoutEffect(() => {
+    // Removing an exact time changes the range even when the new index matches the previous prop.
     if (value === selected.current) return;
+    window.clearTimeout(pendingSettle.current);
     selected.current = value;
     if (viewport.current) viewport.current.scrollTop = (value - start) * rowHeight;
-  }, [value, start]);
+  }, [max, rowHeight, value, start]);
 
   useEffect(() => () => window.clearTimeout(pendingSettle.current), []);
 
@@ -100,21 +109,25 @@ export function NumberWheel({
   }
 
   return (
-    <div className="number-wheel">
-      <span className="wheel-label">{label}</span>
+    <div
+      className="number-wheel"
+      data-custom={clock?.custom || undefined}
+      style={{ "--row-height": `${rowHeight}px` } as CSSProperties}
+    >
+      {!clock && <span className="wheel-label">{label}</span>}
       <div className="number-wheel-frame">
         <div
           ref={viewport}
           className="number-wheel-track"
-          style={{ "--row-height": `${rowHeight}px` } as CSSProperties}
           role="spinbutton"
           tabIndex={0}
           aria-label={label}
-          aria-valuenow={value}
+          aria-valuenow={clock ? clock.secondsAt(value) : value}
+          aria-valuetext={clock && formatClock(clock.secondsAt(value))}
           aria-valuemin={0}
-          aria-valuemax={max}
-          aria-invalid={Boolean(error || describedBy) || undefined}
-          aria-describedby={error ? errorId : describedBy}
+          aria-valuemax={clock ? clock.secondsAt(max) : max}
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={error ? errorId : undefined}
           onScroll={(event) => {
             const element = event.currentTarget;
             updateSelection(readValue(element));
@@ -152,36 +165,38 @@ export function NumberWheel({
         >
           {Array.from({ length: end - start + 1 }, (_, index) => {
             const option = start + index;
+            const seconds = clock?.secondsAt(option);
+            const text = seconds === undefined ? String(option) : formatClock(seconds);
             return (
               <div
                 className="number-wheel-row"
                 data-selected={option === value}
-                key={option}
+                key={seconds ?? option}
                 aria-hidden="true"
               >
-                {option}
+                <span data-long={text.length > 8 || undefined}>{text}</span>
               </div>
             );
           })}
         </div>
-      </div>
-      <div className="number-wheel-steps">
-        <button
-          type="button"
-          aria-label={`Decrease ${label.toLowerCase()}`}
-          disabled={value === 0}
-          onClick={() => step(-1)}
-        >
-          −
-        </button>
-        <button
-          type="button"
-          aria-label={`Increase ${label.toLowerCase()}`}
-          disabled={value === max}
-          onClick={() => step(1)}
-        >
-          +
-        </button>
+        <div className="number-wheel-steps">
+          <button
+            type="button"
+            aria-label={`Decrease ${label.toLowerCase()}`}
+            disabled={value === 0}
+            onClick={() => step(-1)}
+          >
+            −
+          </button>
+          <button
+            type="button"
+            aria-label={`Increase ${label.toLowerCase()}`}
+            disabled={value === max}
+            onClick={() => step(1)}
+          >
+            +
+          </button>
+        </div>
       </div>
       {error && (
         <p className="error" role="alert" id={errorId}>

@@ -1,17 +1,19 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import { BackButton } from "./BackButton";
+import { DurationWheel } from "./DurationWheel";
 import { NumberWheel } from "./NumberWheel";
 import { validateSettings, workoutDurationMs, type Settings } from "./workout";
 import { formatTime } from "./workout-display";
 
 type SetupProps = {
   settings: Settings;
+  defaultTimeCap: number;
   onChange: (update: (settings: Settings) => Settings) => void;
   onBack: () => void;
   onStart: () => void;
 };
 
-export function Setup({ settings, onChange, onBack, onStart }: SetupProps) {
+export function Setup({ settings, defaultTimeCap, onChange, onBack, onStart }: SetupProps) {
   const [submitted, setSubmitted] = useState(false);
   const validationErrors = validateSettings(settings);
   const canStart = Object.keys(validationErrors).length === 0;
@@ -31,17 +33,12 @@ export function Setup({ settings, onChange, onBack, onStart }: SetupProps) {
     >
       <div className="settings">
         {settings.mode === "amrap" && (
-          <DurationField
+          <DurationWheel
             label="Duration"
             value={settings.duration}
             error={errors.duration}
-            optionalSeconds
-            onChange={(update) =>
-              onChange((current) =>
-                current.mode === "amrap"
-                  ? { ...current, duration: update(current.duration) }
-                  : current,
-              )
+            onChange={(duration) =>
+              onChange((current) => (current.mode === "amrap" ? { ...current, duration } : current))
             }
           />
         )}
@@ -53,7 +50,7 @@ export function Setup({ settings, onChange, onBack, onStart }: SetupProps) {
                 type="checkbox"
                 checked={settings.cap !== null}
                 onChange={(event) => {
-                  const cap = event.currentTarget.checked ? 0 : null;
+                  const cap = event.currentTarget.checked ? defaultTimeCap : null;
                   onChange((current) =>
                     current.mode === "forTime" ? { ...current, cap } : current,
                   );
@@ -61,15 +58,14 @@ export function Setup({ settings, onChange, onBack, onStart }: SetupProps) {
               />
             </label>
             {settings.cap !== null && (
-              <DurationField
+              <DurationWheel
                 label="Cap duration"
                 value={settings.cap}
                 error={errors.cap}
-                optionalSeconds
-                onChange={(update) =>
+                onChange={(cap) =>
                   onChange((current) =>
                     current.mode === "forTime" && current.cap !== null
-                      ? { ...current, cap: update(current.cap) }
+                      ? { ...current, cap }
                       : current,
                   )
                 }
@@ -79,15 +75,13 @@ export function Setup({ settings, onChange, onBack, onStart }: SetupProps) {
         )}
         {settings.mode === "emom" && (
           <>
-            <DurationField
+            <DurationWheel
               label="Interval length"
               value={settings.interval}
               error={errors.interval}
-              onChange={(update) =>
+              onChange={(interval) =>
                 onChange((current) =>
-                  current.mode === "emom"
-                    ? { ...current, interval: update(current.interval) }
-                    : current,
+                  current.mode === "emom" ? { ...current, interval } : current,
                 )
               }
             />
@@ -157,70 +151,5 @@ export function Setup({ settings, onChange, onBack, onStart }: SetupProps) {
         </div>
       </footer>
     </form>
-  );
-}
-
-type DurationFieldProps = {
-  label: string;
-  value: number;
-  error?: string;
-  optionalSeconds?: boolean;
-  onChange: (update: (value: number) => number) => void;
-};
-
-function DurationField({ label, value, error, optionalSeconds, onChange }: DurationFieldProps) {
-  const errorId = useId();
-  const minutes = Math.floor(value / 60);
-  const seconds = value % 60;
-  const maxMinutes = Math.floor(Number.MAX_SAFE_INTEGER / 60);
-  const [showSeconds, setShowSeconds] = useState(seconds !== 0);
-  const secondsVisible = !optionalSeconds || showSeconds || seconds !== 0;
-
-  return (
-    <fieldset className="setting">
-      <legend>{label}</legend>
-      <div className={secondsVisible ? "wheels" : undefined}>
-        <NumberWheel
-          label="Minutes"
-          value={minutes}
-          max={maxMinutes}
-          describedBy={error && errorId}
-          onChange={(next) =>
-            onChange((current) => Math.min(Number.MAX_SAFE_INTEGER, next * 60 + (current % 60)))
-          }
-        />
-        {secondsVisible && (
-          <NumberWheel
-            label="Seconds"
-            value={seconds}
-            max={minutes === maxMinutes ? Number.MAX_SAFE_INTEGER % 60 : 59}
-            describedBy={error && errorId}
-            onChange={(next) =>
-              onChange((current) =>
-                Math.min(Number.MAX_SAFE_INTEGER, Math.floor(current / 60) * 60 + next),
-              )
-            }
-          />
-        )}
-      </div>
-      {optionalSeconds && (
-        <button
-          type="button"
-          className="seconds-toggle"
-          aria-expanded={secondsVisible}
-          onClick={() => {
-            setShowSeconds(!secondsVisible);
-            if (secondsVisible) onChange((current) => current - (current % 60));
-          }}
-        >
-          {secondsVisible ? "Remove seconds" : "Add seconds"}
-        </button>
-      )}
-      {error && (
-        <p className="error" role="alert" id={errorId}>
-          {error}
-        </p>
-      )}
-    </fieldset>
   );
 }

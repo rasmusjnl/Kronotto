@@ -13,17 +13,37 @@ import { useWorkoutAudio, useWorkoutClockAccent, useWorkoutWakeLock } from "./wo
 import { formatTime, modeNames, roundCount } from "./workout-display";
 
 type Mode = Settings["mode"];
-const initialSettings: Settings[] = [
-  { mode: "amrap", duration: 600 },
-  { mode: "forTime", cap: null },
-  { mode: "emom", interval: 60, intervals: 10 },
-  { mode: "tabata", work: 20, rest: 10, rounds: 8 },
-];
+const defaultSettings = {
+  amrap: { mode: "amrap", duration: 600 },
+  forTime: { mode: "forTime", cap: 600 },
+  emom: { mode: "emom", interval: 60, intervals: 10 },
+  tabata: { mode: "tabata", work: 20, rest: 10, rounds: 8 },
+} satisfies Record<Mode, Settings>;
+
+function hasDefaultSettings(settings: Settings): boolean {
+  switch (settings.mode) {
+    case "amrap":
+      return settings.duration === defaultSettings.amrap.duration;
+    case "forTime":
+      return settings.cap === defaultSettings.forTime.cap;
+    case "emom":
+      return (
+        settings.interval === defaultSettings.emom.interval &&
+        settings.intervals === defaultSettings.emom.intervals
+      );
+    case "tabata":
+      return (
+        settings.work === defaultSettings.tabata.work &&
+        settings.rest === defaultSettings.tabata.rest &&
+        settings.rounds === defaultSettings.tabata.rounds
+      );
+  }
+}
 
 function setupModeFromHistory(state: unknown): Mode | null {
   if (!state || typeof state !== "object" || !("kronottoSetup" in state)) return null;
   const { kronottoSetup } = state;
-  return initialSettings.find(({ mode }) => mode === kronottoSetup)?.mode ?? null;
+  return Object.values(defaultSettings).find(({ mode }) => mode === kronottoSetup)?.mode ?? null;
 }
 
 type HistoryRoute = { kronottoHistory: true; resultId?: string };
@@ -87,12 +107,14 @@ function ExitConfirmation({
 
 export function App() {
   const [draft, setDraft] = useState<Settings | null>(null);
+  const [resetCount, setResetCount] = useState(0);
   const [roundChange, setRoundChange] = useState<{ id: string; foregroundMs: number } | null>(null);
   const [setupMode, setSetupMode] = useState(() => setupModeFromHistory(window.history.state));
   const [historyRoute, setHistoryRoute] = useState(() =>
     historyRouteFromState(window.history.state),
   );
   const pendingNavigation = useRef<PendingNavigation | null>(null);
+  const setupHeading = useRef<HTMLHeadingElement>(null);
   const session = useWorkoutSession();
   const { snapshot, view, error, act, foregroundSinceMs } = session;
   const offline = offlineStatus(
@@ -102,7 +124,7 @@ export function App() {
   const active = snapshot?.active;
   const result = snapshot?.result;
   const selectedSettings = setupMode
-    ? (snapshot?.lastSettings[setupMode] ?? initialSettings.find(({ mode }) => mode === setupMode))
+    ? (snapshot?.lastSettings[setupMode] ?? defaultSettings[setupMode])
     : undefined;
   const settings =
     active?.workout.settings ??
@@ -310,9 +332,30 @@ export function App() {
             />
           ) : settings ? (
             <>
-              <h1 className="setup-title">{modeNames[settings.mode]}</h1>
+              <div className="setup-header">
+                <h1 ref={setupHeading} tabIndex={-1}>
+                  {modeNames[settings.mode]}
+                </h1>
+                {!hasDefaultSettings(settings) && (
+                  <button
+                    type="button"
+                    className="setup-reset"
+                    onClick={(event) => {
+                      if (event.currentTarget === document.activeElement) {
+                        setupHeading.current?.focus();
+                      }
+                      setDraft(defaultSettings[settings.mode]);
+                      setResetCount((count) => count + 1);
+                    }}
+                  >
+                    Reset to defaults
+                  </button>
+                )}
+              </div>
               <Setup
+                key={resetCount}
                 settings={settings}
+                defaultTimeCap={defaultSettings.forTime.cap}
                 onChange={(update) => setDraft((current) => update(current ?? settings))}
                 onBack={goToPicker}
                 onStart={start}
@@ -322,7 +365,7 @@ export function App() {
             <section className="picker">
               <h1>Choose a workout</h1>
               <div className="mode-list">
-                {initialSettings.map((initial) => (
+                {Object.values(defaultSettings).map((initial) => (
                   <button
                     className="mode-card"
                     key={initial.mode}

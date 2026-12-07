@@ -40,6 +40,40 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
+for (const { mode, label, before, after, selected } of [
+  { mode: "AMRAP", label: "Duration", before: "10:00", after: "10:15", selected: "615" },
+  { mode: "EMOM", label: "Intervals", before: "10", after: "11", selected: "11" },
+  { mode: "Tabata", label: "Work seconds", before: "20", after: "21", selected: "21" },
+  { mode: "Tabata", label: "Rest seconds", before: "10", after: "11", selected: "11" },
+  { mode: "Tabata", label: "Rounds", before: "8", after: "9", selected: "9" },
+]) {
+  test(`${mode} ${label} wheel resizes both values and respects reduced motion`, async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: new RegExp(mode) }).tap();
+    const wheel = page.getByRole("spinbutton", { name: label });
+    const increase = page.getByRole("button", { name: `Increase ${label.toLowerCase()}` });
+    await wheel.evaluate((element) => {
+      element.addEventListener("transitionrun", (event) => {
+        if (!(event instanceof TransitionEvent) || event.propertyName !== "transform") return;
+        if (!(event.target instanceof HTMLElement)) return;
+        element.dataset.resized = [element.dataset.resized, event.target.textContent].join(" ");
+      });
+    });
+    await increase.tap();
+    await expect(wheel).toHaveAttribute("aria-valuenow", selected);
+    await expect(wheel).toHaveAttribute("data-resized", new RegExp(before));
+    await expect(wheel).toHaveAttribute("data-resized", new RegExp(after));
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await expect(wheel.getByText(before, { exact: true })).toHaveCSS("transition-duration", "0s");
+    await increase.tap();
+    await expect(wheel).toHaveAttribute("aria-valuenow", selected);
+    expect(await wheel.evaluate((element) => element.getAnimations({ subtree: true }))).toEqual([]);
+  });
+}
+
 test("accents live Tabata phase changes, including the workout start", async ({ page }) => {
   const accents = page.locator("html");
   await page.getByRole("button", { name: /Tabata/ }).tap();
@@ -70,8 +104,10 @@ test("skips accents with reduced motion and plays subsequent EMOM intervals when
   const accents = page.locator("html");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByRole("button", { name: /EMOM/ }).tap();
-  await setWheel(page.getByRole("spinbutton", { name: "Minutes" }), 0);
-  await setWheel(page.getByRole("spinbutton", { name: "Seconds" }), 2);
+  const intervalLength = page.getByRole("spinbutton", { name: "Interval length" });
+  await intervalLength.press("Home");
+  await page.getByRole("button", { name: "Custom time" }).tap();
+  await setWheel(intervalLength, 2);
   await page.getByRole("button", { name: "Start", exact: true }).tap();
   await page.getByRole("button", { name: /Skip countdown/ }).tap();
   await expect(page.getByText("Interval 1 of 10")).toBeVisible();

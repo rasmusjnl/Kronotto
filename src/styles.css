@@ -213,8 +213,22 @@ h1 {
   flex-direction: column;
 }
 
-.setup-title {
-  margin-block: 1rem;
+.setup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 48px;
+  margin-block: 0.5rem;
+}
+
+.setup-reset {
+  flex-shrink: 0;
+  border: 0;
+  padding-inline: 0.5rem;
+  color: var(--muted);
+  background: transparent;
+  font-size: 0.85rem;
 }
 
 .settings {
@@ -239,11 +253,8 @@ h1 {
 .wheels {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 0.65rem;
-}
-
-.seconds-toggle {
-  margin-block-start: 0.5rem;
 }
 
 .wheel-label {
@@ -262,7 +273,7 @@ h1 {
 
 .number-wheel-frame {
   position: relative;
-  border: 1px solid var(--border);
+  border: 1px solid var(--wheel-border, var(--border));
   border-radius: 0.8rem;
   background: var(--surface);
 }
@@ -273,7 +284,8 @@ h1 {
 
 .number-wheel-frame::after {
   position: absolute;
-  inset: 33.333% 0.35rem;
+  inset: var(--row-height) 0.35rem auto;
+  height: var(--row-height);
   border-block: 1px solid var(--border);
   content: "";
   pointer-events: none;
@@ -300,24 +312,88 @@ h1 {
   height: var(--row-height);
   place-items: center;
   color: var(--muted);
-  font-size: 1.55rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
 }
 
 .number-wheel-row[data-selected="true"] {
   color: var(--lime);
+}
+
+.number-wheel[data-custom="true"] {
+  --wheel-border: var(--lime);
+}
+
+.number-wheel-row span {
+  font-size: clamp(1.7rem, 9.5vw, 2.45rem);
   font-weight: 750;
+  line-height: 1;
+  transform: scale(0.45);
+  white-space: nowrap;
+}
+
+.number-wheel-row span[data-long] {
+  font-size: 0.8rem;
+}
+
+.number-wheel-row[data-selected="true"] span {
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .number-wheel-row span {
+    transition:
+      transform 160ms ease-out,
+      color 160ms ease-out;
+  }
 }
 
 .number-wheel-steps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.4rem;
+  position: absolute;
+  inset: 0 0.65rem auto;
+  height: calc(3 * var(--row-height));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
 }
 
 .number-wheel-steps button {
+  width: 48px;
   padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
+  font-size: 1.15rem;
+  pointer-events: auto;
+}
+
+.wheels .number-wheel-steps {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: auto;
+  border-top: 1px solid var(--border);
+}
+
+.wheels .number-wheel-steps button {
+  width: 100%;
+}
+
+.duration-wheel-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.2rem;
+}
+
+.duration-wheel-actions button {
+  border: 0;
+  padding-inline: 0.5rem;
+  color: var(--muted);
+  background: transparent;
+  font-size: 0.85rem;
+}
+
+.number-wheel[data-custom="true"] + .duration-wheel-actions button {
+  color: var(--lime);
 }
 
 .toggle {

@@ -20,9 +20,9 @@ test("relaunches offline and keeps workout results and settings", async ({ conte
   expect(networkAvailable).toBe(false);
 
   await reopened.getByRole("button", { name: /AMRAP/ }).click();
-  await setWheel(reopened.getByRole("spinbutton", { name: "Minutes" }), 0);
-  await reopened.getByRole("button", { name: "Add seconds" }).click();
-  await setWheel(reopened.getByRole("spinbutton", { name: "Seconds" }), 3);
+  await reopened.getByRole("spinbutton", { name: "Duration" }).press("Home");
+  await reopened.getByRole("button", { name: "Custom time" }).click();
+  await setWheel(reopened.getByRole("spinbutton", { name: "Duration" }), 3);
   await reopened.getByRole("button", { name: "Start", exact: true }).click();
   await expect(reopened.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await context.clock.runFor(10_000);
@@ -38,7 +38,7 @@ test("relaunches offline and keeps workout results and settings", async ({ conte
   await expect(reopened.getByRole("list", { name: "Saved workouts" })).toContainText("1 round");
   await reopened.getByRole("button", { name: "Back", exact: true }).click();
   await reopened.getByRole("button", { name: /AMRAP/ }).click();
-  await expect(reopened.getByRole("spinbutton", { name: "Seconds" })).toHaveAttribute(
+  await expect(reopened.getByRole("spinbutton", { name: "Duration" })).toHaveAttribute(
     "aria-valuenow",
     "3",
   );
@@ -105,9 +105,9 @@ test("recovers an expired Time cap offline and saves it once", async ({ context,
   await context.clock.install({ time: 0 });
   await context.clock.pauseAt(1_000);
   await page.getByRole("button", { name: /For Time/ }).click();
-  await page.getByRole("checkbox", { name: "Time cap" }).check();
-  await page.getByRole("button", { name: "Add seconds" }).click();
-  await setWheel(page.getByRole("spinbutton", { name: "Seconds" }), 5);
+  await page.getByRole("spinbutton", { name: "Cap duration" }).press("Home");
+  await page.getByRole("button", { name: "Custom time" }).click();
+  await setWheel(page.getByRole("spinbutton", { name: "Cap duration" }), 5);
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Get ready" })).toBeVisible();
   await context.clock.runFor(11_000);
