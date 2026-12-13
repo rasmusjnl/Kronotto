@@ -5,7 +5,7 @@ Verified on 2026-12-13 in Playwright Mobile WebKit 27.2 (iPhone 15 profile) usin
 | Build | Module asset | Worker release |
 | --- | --- | --- |
 | Baseline from `c106bab` | `assets/index-DkF09zDH.js` | `583fb0d692e7a8d5` |
-| Refactored from `7ca26e5` | `assets/index-CyQo5vp6.js` | `622d2265f3d70d4a` |
+| Refactored from `06b2061` | `assets/index-DPtmQ8pN.js` | `5cdf36f872e9a362` |
 
 The baseline worker initially served its cached launch page after the server switched builds. Requested an update online, waited for the new worker to install, and closed the last app page. After reopening, the page loaded the new module. The controlling worker URL and registration scope were the same, and the sole Kronotto cache had the new release version.
 
