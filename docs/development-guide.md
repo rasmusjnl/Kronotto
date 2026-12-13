@@ -13,6 +13,8 @@
 
 Use lowercase directories, PascalCase view and component files, `use`-prefixed hooks, and descriptive lowercase names for other modules. Keep a module's unit tests beside it with the same base name and a `.test.ts` suffix, for example `src/workout/workout.test.ts`.
 
+Define types with the code that owns their contract. Keep private props such as `ConfirmDialogProps` in the component file and local state types such as `PendingNavigation` beside the logic that uses them. Import shared types directly from their owners, such as `Settings` from `src/workout/workout.ts` and `WorkoutSnapshot` from `src/storage/workout-store.ts`. Use a dedicated type file within the owning module when a cohesive contract needs an independent home.
+
 Use ordinary CSS. Put a view or component's own selectors in a same-name CSS sibling, for example `DurationWheel.css`, and shell styles in `App.css`. Keep parent-specific child overrides with the parent. In `src/styles/`, use `base.css` for global typography and focus rules, `controls.css` for shared actions and buttons, and `workout-layout.css` for common clock and layout rules. Preserve the effective cascade, including grouped selectors and reduced-motion behavior.
 
 ## Verify changes

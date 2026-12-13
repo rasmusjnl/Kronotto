@@ -1,11 +1,11 @@
-import { type Settings } from "./workout";
+import { type Settings, type WorkoutMode } from "./workout";
 
 export const defaultSettings = {
   amrap: { mode: "amrap", duration: 600 },
   forTime: { mode: "forTime", cap: 600 },
   emom: { mode: "emom", interval: 60, intervals: 10 },
   tabata: { mode: "tabata", work: 20, rest: 10, rounds: 8 },
-} satisfies Record<Settings["mode"], Settings>;
+} satisfies Record<WorkoutMode, Settings>;
 
 export function hasDefaultSettings(settings: Settings): boolean {
   switch (settings.mode) {

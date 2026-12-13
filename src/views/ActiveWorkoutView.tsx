@@ -2,16 +2,16 @@ import { type RefObject } from "react";
 import { ExitConfirmation } from "../components/ExitConfirmation";
 import {
   canUseWorkoutAction,
-  type ActiveWorkoutView as ActiveWorkoutState,
-  type Settings,
+  type ActiveWorkoutState,
   type WorkoutAction,
+  type WorkoutMode,
 } from "../workout/workout";
 import { formatTime } from "../utils/format-time";
 import { modeNames, roundCount } from "../workout/workout-display";
 import "./ActiveWorkoutView.css";
 
 type ActiveWorkoutViewProps = {
-  mode: Settings["mode"];
+  mode: WorkoutMode;
   view: ActiveWorkoutState;
   confirmation?: number;
   clockElement: RefObject<HTMLDivElement | null>;

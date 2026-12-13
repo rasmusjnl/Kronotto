@@ -1,18 +1,16 @@
-import { type Settings } from "../workout/workout";
+import { type WorkoutMode } from "../workout/workout";
 import { defaultSettings } from "../workout/workout-defaults";
 import { modeNames } from "../workout/workout-display";
 import "./WorkoutPickerView.css";
 
-type Mode = Settings["mode"];
-
-const modeDescriptions: Record<Mode, string> = {
+const modeDescriptions: Record<WorkoutMode, string> = {
   amrap: "Count rounds before time runs out",
   forTime: "Track how long it takes to finish",
   emom: "Repeat at a set interval",
   tabata: "Alternate work and rest",
 };
 
-export function WorkoutPickerView({ onSelect }: { onSelect: (mode: Mode) => void }) {
+export function WorkoutPickerView({ onSelect }: { onSelect: (mode: WorkoutMode) => void }) {
   return (
     <section className="picker">
       <h1>Choose a workout</h1>

@@ -1,10 +1,10 @@
-import { type Settings } from "../workout/workout";
+import { type WorkoutMode } from "../workout/workout";
 import { formatTime } from "../utils/format-time";
 import { modeNames } from "../workout/workout-display";
 import "./CountdownView.css";
 
 type CountdownViewProps = {
-  mode: Settings["mode"];
+  mode: WorkoutMode;
   remainingMs: number;
   onSkip: () => void;
   onCancel: () => void;

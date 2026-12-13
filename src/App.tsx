@@ -13,15 +13,13 @@ import { defaultSettings } from "./workout/workout-defaults";
 import { useForegroundAnimation } from "./hooks/useForegroundAnimation";
 import { useOfflinePreparation } from "./hooks/useOfflinePreparation";
 import { useWorkoutSession } from "./hooks/useWorkoutSession";
-import { type Settings } from "./workout/workout";
+import { type Settings, type WorkoutMode } from "./workout/workout";
 import { useWorkoutAudio } from "./hooks/useWorkoutAudio";
 import { useWorkoutClockAccent } from "./hooks/useWorkoutClockAccent";
 import { useWorkoutWakeLock } from "./hooks/useWorkoutWakeLock";
 import { WorkoutResultView } from "./views/WorkoutResultView";
 
-type Mode = Settings["mode"];
-
-function setupModeFromHistory(state: unknown): Mode | null {
+function setupModeFromHistory(state: unknown): WorkoutMode | null {
   if (!state || typeof state !== "object" || !("kronottoSetup" in state)) return null;
   const { kronottoSetup } = state;
   return Object.values(defaultSettings).find(({ mode }) => mode === kronottoSetup)?.mode ?? null;
@@ -130,7 +128,7 @@ export function App() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  function selectMode(mode: Mode) {
+  function selectMode(mode: WorkoutMode) {
     window.history.pushState({ kronottoSetup: mode }, "");
     setSetupMode(mode);
   }

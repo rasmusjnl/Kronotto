@@ -8,6 +8,7 @@ import {
   type SavedResult,
   type Settings,
   type WorkoutAction,
+  type WorkoutMode,
 } from "../workout/workout";
 
 const STATE_STORE = "state";
@@ -18,7 +19,7 @@ export type WorkoutSnapshot = {
   active: ActiveWorkout | null;
   result: SavedResult | null;
   recoveredSetup: Settings | null;
-  lastSettings: Partial<Record<Settings["mode"], Settings>>;
+  lastSettings: Partial<Record<WorkoutMode, Settings>>;
   muted: boolean;
   revision: number;
 };

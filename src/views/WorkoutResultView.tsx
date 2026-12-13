@@ -1,9 +1,9 @@
-import { type Settings, type WorkoutView } from "../workout/workout";
+import { type WorkoutMode, type WorkoutView } from "../workout/workout";
 import { formatTime } from "../utils/format-time";
 import { modeNames, roundCount } from "../workout/workout-display";
 
 type WorkoutResultViewProps = {
-  mode: Settings["mode"];
+  mode: WorkoutMode;
   view: Extract<WorkoutView, { status: "result" }>;
   onRepeat: () => void;
   onDone: () => void;

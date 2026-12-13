@@ -1,6 +1,6 @@
-import { type Settings } from "./workout";
+import { type WorkoutMode } from "./workout";
 
-export const modeNames: Record<Settings["mode"], string> = {
+export const modeNames: Record<WorkoutMode, string> = {
   amrap: "AMRAP",
   forTime: "For Time",
   emom: "EMOM",

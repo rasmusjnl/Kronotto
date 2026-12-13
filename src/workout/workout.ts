@@ -5,6 +5,8 @@ export type Settings =
   | { mode: "emom"; interval: number; intervals: number }
   | { mode: "tabata"; work: number; rest: number; rounds: number };
 
+export type WorkoutMode = Settings["mode"];
+
 type Outcome = "Completed" | "Time cap" | "Stopped early";
 
 type SettingField = "duration" | "cap" | "interval" | "intervals" | "work" | "rest" | "rounds";
@@ -59,7 +61,7 @@ export type WorkoutAction =
   | "keepGoing"
   | "stopEarly";
 
-export function canUseWorkoutAction(view: ActiveWorkoutView, action: WorkoutAction): boolean {
+export function canUseWorkoutAction(view: ActiveWorkoutState, action: WorkoutAction): boolean {
   const { status } = view;
   switch (action) {
     case "pause":
@@ -177,7 +179,7 @@ export function readWorkout(workout: Workout, nowMs: number) {
 }
 
 export type WorkoutView = ReturnType<typeof readWorkout>;
-export type ActiveWorkoutView = Extract<WorkoutView, { phase: unknown }>;
+export type ActiveWorkoutState = Extract<WorkoutView, { phase: unknown }>;
 
 export type ActiveWorkout = {
   id: string;
