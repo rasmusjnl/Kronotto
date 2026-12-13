@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { afterEach, expect, it } from "vitest";
 import { openWorkoutStore, type WorkoutStore } from "./workout-store";
-import { getWorkoutCue, readActiveWorkout, readWorkout } from "./workout";
+import { getWorkoutCue, readActiveWorkout, readWorkout } from "../workout/workout";
 
 const connections: WorkoutStore[] = [];
 

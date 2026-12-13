@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { BackButton } from "./BackButton";
-import { DurationWheel } from "./DurationWheel";
-import { NumberWheel } from "./NumberWheel";
-import { validateSettings, workoutDurationMs, type Settings } from "./workout";
-import { formatTime } from "./workout-display";
+import { BackButton } from "../components/BackButton";
+import { DurationWheel } from "../components/DurationWheel";
+import { NumberWheel } from "../components/NumberWheel";
+import { validateSettings, workoutDurationMs, type Settings } from "../workout/workout";
+import { formatTime } from "../workout/workout-display";
 
 type SetupProps = {
   settings: Settings;

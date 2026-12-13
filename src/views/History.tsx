@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { BackButton } from "./BackButton";
-import { ConfirmDialog } from "./ConfirmDialog";
-import { type SavedResult, type Settings } from "./workout";
-import { formatTime, modeNames, roundCount } from "./workout-display";
+import { BackButton } from "../components/BackButton";
+import { ConfirmDialog } from "../components/ConfirmDialog";
+import { type SavedResult, type Settings } from "../workout/workout";
+import { formatTime, modeNames, roundCount } from "../workout/workout-display";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { type Preparation } from "./offline";
+import { type Preparation } from "../offline/offline-status";
 
 export function useOfflinePreparation() {
   const [preparation, setPreparation] = useState<Preparation>("pending");

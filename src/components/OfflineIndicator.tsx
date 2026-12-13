@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { InstallGuide } from "./InstallGuide";
-import { type Preparation } from "./offline";
+import { type Preparation } from "../offline/offline-status";
 
 const descriptions: Record<Preparation, { label: string; explanation: string }> = {
   pending: {

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { offlineStatus } from "./offline";
+import { offlineStatus } from "./offline-status";
 
 it("keeps preparing until the launch cache and workout storage are available", () => {
   expect(offlineStatus("pending", "ready")).toBe("pending");

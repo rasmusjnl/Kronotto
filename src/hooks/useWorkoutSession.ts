@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { openWorkoutStore, type WorkoutSnapshot, type WorkoutStore } from "./workout-store";
-import { countdownElapsed, readActiveWorkout, type Settings, type WorkoutAction } from "./workout";
+import {
+  openWorkoutStore,
+  type WorkoutSnapshot,
+  type WorkoutStore,
+} from "../storage/workout-store";
+import {
+  countdownElapsed,
+  readActiveWorkout,
+  type Settings,
+  type WorkoutAction,
+} from "../workout/workout";
 
 let clockOffsetMs = 0;
 

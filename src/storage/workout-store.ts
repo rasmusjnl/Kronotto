@@ -8,7 +8,7 @@ import {
   type SavedResult,
   type Settings,
   type WorkoutAction,
-} from "./workout";
+} from "../workout/workout";
 
 const STATE_STORE = "state";
 const HISTORY_STORE = "history";

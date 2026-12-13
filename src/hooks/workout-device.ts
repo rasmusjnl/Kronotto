@@ -6,7 +6,7 @@ import {
   type ActiveWorkout,
   type WorkoutCue,
   type WorkoutView,
-} from "./workout";
+} from "../workout/workout";
 
 const tones: Record<WorkoutCue, { pitches: number[]; length: number }> = {
   tick: { pitches: [880], length: 0.065 },

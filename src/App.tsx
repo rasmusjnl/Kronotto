@@ -1,16 +1,16 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import { ConfirmDialog } from "./ConfirmDialog";
-import { History } from "./History";
-import { MoreMenu } from "./MoreMenu";
-import { offlineStatus } from "./offline";
-import { OfflineIndicator } from "./OfflineIndicator";
-import { Setup } from "./Setup";
-import { useForegroundAnimation } from "./useForegroundAnimation";
-import { useOfflinePreparation } from "./useOfflinePreparation";
-import { useWorkoutSession } from "./useWorkoutSession";
-import { canUseWorkoutAction, type Settings, type WorkoutAction } from "./workout";
-import { useWorkoutAudio, useWorkoutClockAccent, useWorkoutWakeLock } from "./workout-device";
-import { formatTime, modeNames, roundCount } from "./workout-display";
+import { ConfirmDialog } from "./components/ConfirmDialog";
+import { History } from "./views/History";
+import { MoreMenu } from "./components/MoreMenu";
+import { offlineStatus } from "./offline/offline-status";
+import { OfflineIndicator } from "./components/OfflineIndicator";
+import { Setup } from "./views/SetupView";
+import { useForegroundAnimation } from "./hooks/useForegroundAnimation";
+import { useOfflinePreparation } from "./hooks/useOfflinePreparation";
+import { useWorkoutSession } from "./hooks/useWorkoutSession";
+import { canUseWorkoutAction, type Settings, type WorkoutAction } from "./workout/workout";
+import { useWorkoutAudio, useWorkoutClockAccent, useWorkoutWakeLock } from "./hooks/workout-device";
+import { formatTime, modeNames, roundCount } from "./workout/workout-display";
 
 type Mode = Settings["mode"];
 const defaultSettings = {

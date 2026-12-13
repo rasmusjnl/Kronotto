@@ -6,7 +6,7 @@ import { fileURLToPath, URL } from "node:url";
 const dist = new URL("../dist/", import.meta.url);
 const distPath = fileURLToPath(dist);
 const output = "service-worker.js";
-const source = await readFile(new URL("../src/service-worker.js", import.meta.url), "utf8");
+const source = await readFile(new URL("../src/offline/service-worker.js", import.meta.url), "utf8");
 const entries = await readdir(dist, { recursive: true, withFileTypes: true });
 const files = entries
   .filter((entry) => entry.isFile() && entry.name !== output)
