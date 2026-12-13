@@ -5,6 +5,7 @@ import { ResultDate } from "../components/ResultDate";
 import { type SavedResult, type Settings } from "../workout/workout";
 import { formatTime } from "../utils/format-time";
 import { modeNames, roundCount } from "../workout/workout-display";
+import "./HistoryDetailView.css";
 
 type HistoryDetailViewProps = {
   selected: SavedResult;

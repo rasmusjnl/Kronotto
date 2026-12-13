@@ -1,6 +1,7 @@
 import { type Settings } from "../workout/workout";
 import { defaultSettings } from "../workout/workout-defaults";
 import { modeNames } from "../workout/workout-display";
+import "./WorkoutPickerView.css";
 
 type Mode = Settings["mode"];
 

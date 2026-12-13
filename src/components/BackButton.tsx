@@ -1,3 +1,5 @@
+import "./BackButton.css";
+
 export function BackButton({ onBack }: { onBack: () => void }) {
   return (
     <button className="back-button" type="button" onClick={onBack}>

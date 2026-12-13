@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import "./MoreMenu.css";
 
 export function MoreMenu({ onHistory }: { onHistory: () => void }) {
   const [open, setOpen] = useState(false);

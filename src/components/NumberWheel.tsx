@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import "./NumberWheel.css";
 
 const settleDelay = 160;
 

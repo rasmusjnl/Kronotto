@@ -1,0 +1,44 @@
+.workout.confirming {
+  --phase-color: var(--orange);
+}
+
+.workout.paused,
+.workout.running[data-phase="rest"] {
+  --phase-color: var(--blue);
+}
+
+.phase,
+.hold-label {
+  color: var(--phase-color);
+  font-size: 0.93rem;
+  font-weight: 750;
+}
+
+.phase {
+  margin-top: 0.6rem;
+}
+
+.phase-stack {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.phase-stack span {
+  color: var(--muted);
+}
+
+.round-count,
+.secondary-time {
+  color: var(--muted);
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.secondary-time strong {
+  color: #f4f6ec;
+  font-variant-numeric: tabular-nums;
+}
+
+.hold-label {
+  margin-top: 0.65rem;
+}

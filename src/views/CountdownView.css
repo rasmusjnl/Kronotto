@@ -1,0 +1,16 @@
+.workout.countdown {
+  --phase-color: var(--orange);
+}
+
+.countdown-clock {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.countdown-clock-label {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 650;
+  letter-spacing: normal;
+  line-height: 1.25;
+}

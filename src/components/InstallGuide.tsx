@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
+import "./InstallGuide.css";
 
 export function InstallGuide() {
   const [installGuideOpen, setInstallGuideOpen] = useState(false);

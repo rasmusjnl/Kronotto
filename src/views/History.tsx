@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { type SavedResult, type Settings } from "../workout/workout";
 import { HistoryDetailView } from "./HistoryDetailView";
 import { HistoryListView } from "./HistoryListView";
+import "./History.css";
 
 type HistoryProps = {
   revision: number;

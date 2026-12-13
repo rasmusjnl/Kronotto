@@ -6,6 +6,7 @@ import { validateSettings, workoutDurationMs, type Settings } from "../workout/w
 import { defaultSettings, hasDefaultSettings } from "../workout/workout-defaults";
 import { formatTime } from "../utils/format-time";
 import { modeNames } from "../workout/workout-display";
+import "./SetupView.css";
 
 type SetupProps = {
   settings: Settings;

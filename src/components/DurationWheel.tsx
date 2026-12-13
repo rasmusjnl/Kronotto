@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NumberWheel } from "./NumberWheel";
+import "./DurationWheel.css";
 
 const quarterMinute = 15;
 const maxDuration = Number.MAX_SAFE_INTEGER;

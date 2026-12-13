@@ -1,0 +1,36 @@
+.workout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.workout {
+  --phase-color: var(--lime);
+  padding-top: clamp(1.5rem, 7vh, 4rem);
+  text-align: center;
+}
+
+.mode-name {
+  color: var(--phase-color);
+  font-size: 0.93rem;
+  font-weight: 750;
+}
+
+.mode-name {
+  margin-bottom: 0.45rem;
+}
+
+.clock {
+  margin-block: 1rem 0.8rem;
+  padding: clamp(0.75rem, 4vh, 2.5rem) 0.2rem;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  color: var(--phase-color);
+  background: #171e14;
+  font-size: clamp(2.7rem, 18vw, 6.3rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}

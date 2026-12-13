@@ -1,0 +1,11 @@
+.install-button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.55rem;
+}
+
+.install-steps {
+  display: grid;
+  gap: 0.55rem;
+  padding-left: 1.4rem;
+}

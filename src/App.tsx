@@ -1,3 +1,5 @@
+import "./App.css";
+
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { ActiveWorkoutView } from "./views/ActiveWorkoutView";
 import { CountdownView } from "./views/CountdownView";

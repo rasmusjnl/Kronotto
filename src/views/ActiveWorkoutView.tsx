@@ -8,6 +8,7 @@ import {
 } from "../workout/workout";
 import { formatTime } from "../utils/format-time";
 import { modeNames, roundCount } from "../workout/workout-display";
+import "./ActiveWorkoutView.css";
 
 type ActiveWorkoutViewProps = {
   mode: Settings["mode"];

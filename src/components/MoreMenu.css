@@ -1,0 +1,11 @@
+.more-panel {
+  width: min(11rem, calc(100vw - 2.5rem));
+  padding: 0.25rem;
+}
+
+.more-panel button {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  text-align: start;
+}

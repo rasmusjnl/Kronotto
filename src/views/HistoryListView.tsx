@@ -3,6 +3,7 @@ import { ResultDate } from "../components/ResultDate";
 import { type SavedResult } from "../workout/workout";
 import { formatTime } from "../utils/format-time";
 import { modeNames, roundCount } from "../workout/workout-display";
+import "./HistoryListView.css";
 
 type HistoryListViewProps = {
   entries?: SavedResult[];

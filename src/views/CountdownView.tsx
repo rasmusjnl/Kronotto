@@ -1,6 +1,7 @@
 import { type Settings } from "../workout/workout";
 import { formatTime } from "../utils/format-time";
 import { modeNames } from "../workout/workout-display";
+import "./CountdownView.css";
 
 type CountdownViewProps = {
   mode: Settings["mode"];

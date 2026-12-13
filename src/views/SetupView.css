@@ -1,0 +1,85 @@
+.setup {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.setup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 48px;
+  margin-block: 0.5rem;
+}
+
+.setup-reset {
+  flex-shrink: 0;
+  border: 0;
+  padding-inline: 0.5rem;
+  color: var(--muted);
+  background: transparent;
+  font-size: 0.85rem;
+}
+
+.settings {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.wheels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.65rem;
+}
+
+.wheels .number-wheel-steps {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: auto;
+  border-top: 1px solid var(--border);
+}
+
+.wheels .number-wheel-steps button {
+  width: 100%;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 50px;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--surface);
+  font-weight: 650;
+}
+
+.toggle input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--lime);
+}
+
+.setup-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.planned-duration {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+
+.planned-duration strong {
+  color: #f4f6ec;
+  font-variant-numeric: tabular-nums;
+}
