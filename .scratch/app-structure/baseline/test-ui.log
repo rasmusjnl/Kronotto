@@ -1,0 +1,69 @@
+> kronotto@0.1.0 test:ui
+> playwright test
+
+[WebServer] (node:5356) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:5412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 49 tests using 4 workers
+
+(node:5468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5469) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5466) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5470) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [Mobile WebKit] › tests/workout.spec.ts:10:1 › returns from setup using browser Back or the Back button beside Start (1.5s)
+  ✓   4 [Mobile WebKit] › tests/recovery.spec.ts:10:1 › starts immediately when the countdown clock is tapped and resumes after reload (1.5s)
+  ✓   3 [Mobile WebKit] › tests/motion.spec.ts:50:3 › AMRAP Duration wheel resizes both values and respects reduced motion (1.6s)
+  ✓   5 [Mobile WebKit] › tests/workout.spec.ts:37:1 › browser Back from a countdown keeps the countdown active (890ms)
+  ✓   7 [Mobile WebKit] › tests/motion.spec.ts:50:3 › EMOM Intervals wheel resizes both values and respects reduced motion (851ms)
+  ✓   6 [Mobile WebKit] › tests/recovery.spec.ts:27:1 › restores a paused AMRAP with its round count after reload (1.0s)
+  ✓   2 [Mobile WebKit] › tests/offline.spec.ts:4:1 › relaunches offline and keeps workout results and settings (2.7s)
+  ✓  11 [Mobile WebKit] › tests/offline.spec.ts:47:1 › shows how to add Kronotto to the iPhone Home Screen (580ms)
+  ✓   9 [Mobile WebKit] › tests/motion.spec.ts:50:3 › Tabata Work seconds wheel resizes both values and respects reduced motion (862ms)
+  ✓   8 [Mobile WebKit] › tests/workout.spec.ts:50:1 › runs AMRAP from setup to a result with the final round count (999ms)
+  ✓  10 [Mobile WebKit] › tests/recovery.spec.ts:47:1 › restores countdown edits after closing the app before the workout starts (1.1s)
+  ✓  12 [Mobile WebKit] › tests/offline.spec.ts:71:1 › checks that the launch cache is complete and repairs missing resources online (604ms)
+  ✓  13 [Mobile WebKit] › tests/motion.spec.ts:50:3 › Tabata Rest seconds wheel resizes both values and respects reduced motion (887ms)
+  ✓  14 [Mobile WebKit] › tests/workout.spec.ts:69:1 › counts up in For Time and ends automatically at the optional cap (1.1s)
+  ✓  15 [Mobile WebKit] › tests/recovery.spec.ts:72:1 › returns immediately to the edited setup when reloading during a countdown (1.0s)
+  ✓  17 [Mobile WebKit] › tests/motion.spec.ts:50:3 › Tabata Rounds wheel resizes both values and respects reduced motion (919ms)
+  ✓  16 [Mobile WebKit] › tests/offline.spec.ts:101:1 › recovers an expired Time cap offline and saves it once (1.4s)
+  ✓  18 [Mobile WebKit] › tests/workout.spec.ts:104:3 › AMRAP keeps an exact duration when switching back to 15-second steps (1.1s)
+  ✓  19 [Mobile WebKit] › tests/recovery.spec.ts:100:1 › opens setup with the saved settings when repeating a result (1.1s)
+  ✓  20 [Mobile WebKit] › tests/motion.spec.ts:77:1 › accents live Tabata phase changes, including the workout start (1.2s)
+  ✓  22 [Mobile WebKit] › tests/workout.spec.ts:104:3 › For Time keeps an exact duration when switching back to 15-second steps (1.2s)
+  ✓  24 [Mobile WebKit] › tests/motion.spec.ts:101:1 › skips accents with reduced motion and plays subsequent EMOM intervals when enabled (657ms)
+  ✓  21 [Mobile WebKit] › tests/offline.spec.ts:136:1 › shows picker-only controls and keeps History navigation inside the app (1.7s)
+  ✓  23 [Mobile WebKit] › tests/recovery.spec.ts:119:1 › reopens an expired For Time workout and lists its cap result only once (1.4s)
+  ✓  27 [Mobile WebKit] › tests/offline.spec.ts:192:1 › explains preparation and updates the open explanation when offline is ready (464ms)
+  ✓  25 [Mobile WebKit] › tests/workout.spec.ts:104:3 › EMOM keeps an exact duration when switching back to 15-second steps (1.2s)
+  ✓  26 [Mobile WebKit] › tests/motion.spec.ts:126:1 › skips Tabata phase changes missed in the background (1.3s)
+  ✓  29 [Mobile WebKit] › tests/workout.spec.ts:130:1 › pauses and resumes an uncapped For Time workout before finishing (1.0s)
+  ✓  30 [Mobile WebKit] › tests/motion.spec.ts:144:1 › skips the start accent when the countdown ends in the background (775ms)
+  ✓  31 [Mobile WebKit] › tests/workout.spec.ts:152:1 › shows the last EMOM interval until its full duration has elapsed (975ms)
+  ✓  32 [Mobile WebKit] › tests/motion.spec.ts:156:1 › highlights the AMRAP count after +1 and Undo while keeping the clock steady (1.0s)
+  ✓  34 [Mobile WebKit] › tests/motion.spec.ts:189:1 › animates navigation through setup and History while preserving browser Back and Forward (574ms)
+  ✓  33 [Mobile WebKit] › tests/workout.spec.ts:178:1 › shows Tabata work and rest and finishes at the end of the last work period (1.1s)
+  ✓  28 [Mobile WebKit] › tests/recovery.spec.ts:149:1 › shows saved settings and rounds in history and confirms deleting a single result (4.5s)
+  ✓  36 [Mobile WebKit] › tests/workout.spec.ts:211:1 › saves Stopped early using the elapsed time when the confirmation opened (986ms)
+  ✓  35 [Mobile WebKit] › tests/motion.spec.ts:230:1 › slides between the History list and a saved workout and respects Reduce Motion (1.5s)
+  ✓  37 [Mobile WebKit] › tests/recovery.spec.ts:198:1 › catches up to the current interval when reopening a running EMOM (1.2s)
+  ✓  38 [Mobile WebKit] › tests/workout.spec.ts:227:1 › settles a scrolled clock wheel and keeps edits after canceling (850ms)
+  ✓  39 [Mobile WebKit] › tests/recovery.spec.ts:221:1 › restores the exit confirmation and saves the original elapsed time (891ms)
+  ✓  40 [Mobile WebKit] › tests/workout.spec.ts:248:1 › keeps concurrent wheel edits and scrolls past the first range (775ms)
+  ✓  42 [Mobile WebKit] › tests/workout.spec.ts:270:1 › reports the mute setting and keeps it while moving into a workout (778ms)
+  ✓  41 [Mobile WebKit] › tests/recovery.spec.ts:237:1 › restores a paused For Time discard confirmation and keeps the workout paused (923ms)
+  ✓  43 [Mobile WebKit] › tests/workout.spec.ts:286:1 › shows inline errors for zero EMOM duration and interval count (831ms)
+  ✓  44 [Mobile WebKit] › tests/recovery.spec.ts:255:1 › routes a second copy to the same live countdown and workout (1.0s)
+  ✓  45 [Mobile WebKit] › tests/workout.spec.ts:298:1 › keeps For Time paused after canceling discard and confirms removal (965ms)
+  ✓  47 [Mobile WebKit] › tests/workout.spec.ts:315:1 › keeps a running workout on track when the wall clock changes (792ms)
+  ✓  46 [Mobile WebKit] › tests/recovery.spec.ts:270:1 › remembers mute and the last settings started in each mode across launches (1.8s)
+  ✓  48 [Mobile WebKit] › tests/recovery.spec.ts:300:1 › resets the current EMOM setup and remembers the last workout until another starts (2.0s)
+  ✓  49 [Mobile WebKit] › tests/recovery.spec.ts:346:1 › keeps a wall clock correction made in the foreground out of later catch-up (843ms)
+
+  49 passed (24.5s)

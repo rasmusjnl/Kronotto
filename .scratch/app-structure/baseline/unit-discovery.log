@@ -1,0 +1,37 @@
+> kronotto@0.1.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v4.1.12 /Users/rasmusl/Code/Kronotto
+
+ ✓ src/offline.test.ts > keeps preparing until the launch cache and workout storage are available 1ms
+ ✓ src/offline.test.ts > reports a failure if either part of offline preparation fails 0ms
+ ✓ src/workout.test.ts > runs a ten-second countdown before starting AMRAP 1ms
+ ✓ src/workout.test.ts > finishes AMRAP at the configured duration even when time is read late 0ms
+ ✓ src/workout.test.ts > keeps the AMRAP round count after undo and through completion 0ms
+ ✓ src/workout.test.ts > holds the clock on pause and resumes it from the same elapsed time 0ms
+ ✓ src/workout.test.ts > counts up without a For Time cap and records a manual finish immediately 0ms
+ ✓ src/workout.test.ts > shows the For Time cap countdown and ends at the cap 0ms
+ ✓ src/workout.test.ts > starts EMOM at interval one and runs the last interval in full 0ms
+ ✓ src/workout.test.ts > alternates Tabata work and rest and ends after the final work period 0ms
+ ✓ src/workout.test.ts > freezes a running workout in the exit confirmation and can keep going 0ms
+ ✓ src/workout.test.ts > uses the frozen elapsed time for Stopped early and keeps a paused workout paused 0ms
+ ✓ src/workout.test.ts > flags zero durations and counts but allows an uncapped For Time workout 0ms
+ ✓ src/workout.test.ts > ticks only on entry to the last three countdown seconds and cues the start 0ms
+ ✓ src/workout.test.ts > cues each new EMOM interval and cues completion only once 0ms
+ ✓ src/workout.test.ts > uses distinct Tabata cues when entering rest and the next work period 0ms
+ ✓ src/workout-store.test.ts > restores a paused AMRAP and its round count from a reopened store 6ms
+ ✓ src/workout-store.test.ts > recovers edits from an interrupted countdown without starting a workout 1ms
+ ✓ src/workout-store.test.ts > persists a skipped countdown once and remembers its settings 1ms
+ ✓ src/workout-store.test.ts > remembers settings that reached the workout and the latest mute setting 1ms
+ ✓ src/workout-store.test.ts > shows and saves an expired workout once when two copies recover it 2ms
+ ✓ src/workout-store.test.ts > catches up to the current EMOM interval without replaying earlier cues 1ms
+ ✓ src/workout-store.test.ts > lists results newest first and deletes only the selected result 2ms
+ ✓ src/workout-store.test.ts > allows only one claim when two copies start different workouts at the same time 1ms
+ ✓ src/workout-store.test.ts > restores the same confirmation and ignores actions from a superseded confirmation 2ms
+ ✓ src/OfflineIndicator.test.ts > renders an icon button with the correct accessible name for each state 9ms
+
+ Test Files  4 passed (4)
+      Tests  26 passed (26)
+   Start at  15:15:01
+   Duration  206ms (transform 146ms, setup 0ms, import 219ms, tests 34ms, environment 0ms)
