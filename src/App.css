@@ -24,37 +24,6 @@
   gap: 0.45rem;
 }
 
-.offline-indicator,
-.more-menu {
-  position: relative;
-}
-
-.offline-button,
-.more-button,
-.sound-toggle {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
-  color: var(--muted);
-}
-
-.offline-panel,
-.more-panel {
-  position: absolute;
-  z-index: 1;
-  top: calc(100% + 0.45rem);
-  right: 0;
-  width: min(15rem, calc(100vw - 2.5rem));
-  padding: 0.65rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: 0.65rem;
-  background: var(--surface);
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-
 .wordmark {
   display: inline-flex;
   align-items: center;
