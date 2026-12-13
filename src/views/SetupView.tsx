@@ -1,19 +1,20 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { BackButton } from "../components/BackButton";
 import { DurationWheel } from "../components/DurationWheel";
 import { NumberWheel } from "../components/NumberWheel";
 import { validateSettings, workoutDurationMs, type Settings } from "../workout/workout";
-import { formatTime } from "../workout/workout-display";
+import { defaultSettings, hasDefaultSettings } from "../workout/workout-defaults";
+import { formatTime } from "../utils/format-time";
+import { modeNames } from "../workout/workout-display";
 
 type SetupProps = {
   settings: Settings;
-  defaultTimeCap: number;
   onChange: (update: (settings: Settings) => Settings) => void;
   onBack: () => void;
   onStart: () => void;
 };
 
-export function Setup({ settings, defaultTimeCap, onChange, onBack, onStart }: SetupProps) {
+function SetupForm({ settings, onChange, onBack, onStart }: SetupProps) {
   const [submitted, setSubmitted] = useState(false);
   const validationErrors = validateSettings(settings);
   const canStart = Object.keys(validationErrors).length === 0;
@@ -50,7 +51,7 @@ export function Setup({ settings, defaultTimeCap, onChange, onBack, onStart }: S
                 type="checkbox"
                 checked={settings.cap !== null}
                 onChange={(event) => {
-                  const cap = event.currentTarget.checked ? defaultTimeCap : null;
+                  const cap = event.currentTarget.checked ? defaultSettings.forTime.cap : null;
                   onChange((current) =>
                     current.mode === "forTime" ? { ...current, cap } : current,
                   );
@@ -151,5 +152,42 @@ export function Setup({ settings, defaultTimeCap, onChange, onBack, onStart }: S
         </div>
       </footer>
     </form>
+  );
+}
+
+export function SetupView({ settings, onChange, onBack, onStart }: SetupProps) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [resetCount, setResetCount] = useState(0);
+
+  return (
+    <>
+      <div className="setup-header">
+        <h1 ref={heading} tabIndex={-1}>
+          {modeNames[settings.mode]}
+        </h1>
+        {!hasDefaultSettings(settings) && (
+          <button
+            type="button"
+            className="setup-reset"
+            onClick={(event) => {
+              if (event.currentTarget === document.activeElement) {
+                heading.current?.focus();
+              }
+              onChange(() => defaultSettings[settings.mode]);
+              setResetCount((count) => count + 1);
+            }}
+          >
+            Reset to defaults
+          </button>
+        )}
+      </div>
+      <SetupForm
+        key={resetCount}
+        settings={settings}
+        onChange={onChange}
+        onBack={onBack}
+        onStart={onStart}
+      />
+    </>
   );
 }

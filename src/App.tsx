@@ -1,44 +1,23 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import { ConfirmDialog } from "./components/ConfirmDialog";
+import { ActiveWorkoutView } from "./views/ActiveWorkoutView";
+import { CountdownView } from "./views/CountdownView";
 import { History } from "./views/History";
 import { MoreMenu } from "./components/MoreMenu";
 import { offlineStatus } from "./offline/offline-status";
 import { OfflineIndicator } from "./components/OfflineIndicator";
-import { Setup } from "./views/SetupView";
+import { SetupView } from "./views/SetupView";
+import { WorkoutPickerView } from "./views/WorkoutPickerView";
+import { defaultSettings } from "./workout/workout-defaults";
 import { useForegroundAnimation } from "./hooks/useForegroundAnimation";
 import { useOfflinePreparation } from "./hooks/useOfflinePreparation";
 import { useWorkoutSession } from "./hooks/useWorkoutSession";
-import { canUseWorkoutAction, type Settings, type WorkoutAction } from "./workout/workout";
-import { useWorkoutAudio, useWorkoutClockAccent, useWorkoutWakeLock } from "./hooks/workout-device";
-import { formatTime, modeNames, roundCount } from "./workout/workout-display";
+import { type Settings } from "./workout/workout";
+import { useWorkoutAudio } from "./hooks/useWorkoutAudio";
+import { useWorkoutClockAccent } from "./hooks/useWorkoutClockAccent";
+import { useWorkoutWakeLock } from "./hooks/useWorkoutWakeLock";
+import { WorkoutResultView } from "./views/WorkoutResultView";
 
 type Mode = Settings["mode"];
-const defaultSettings = {
-  amrap: { mode: "amrap", duration: 600 },
-  forTime: { mode: "forTime", cap: 600 },
-  emom: { mode: "emom", interval: 60, intervals: 10 },
-  tabata: { mode: "tabata", work: 20, rest: 10, rounds: 8 },
-} satisfies Record<Mode, Settings>;
-
-function hasDefaultSettings(settings: Settings): boolean {
-  switch (settings.mode) {
-    case "amrap":
-      return settings.duration === defaultSettings.amrap.duration;
-    case "forTime":
-      return settings.cap === defaultSettings.forTime.cap;
-    case "emom":
-      return (
-        settings.interval === defaultSettings.emom.interval &&
-        settings.intervals === defaultSettings.emom.intervals
-      );
-    case "tabata":
-      return (
-        settings.work === defaultSettings.tabata.work &&
-        settings.rest === defaultSettings.tabata.rest &&
-        settings.rounds === defaultSettings.tabata.rounds
-      );
-  }
-}
 
 function setupModeFromHistory(state: unknown): Mode | null {
   if (!state || typeof state !== "object" || !("kronottoSetup" in state)) return null;
@@ -56,65 +35,14 @@ function historyRouteFromState(state: unknown): HistoryRoute | null {
   return { kronottoHistory: true, resultId: typeof resultId === "string" ? resultId : undefined };
 }
 
-const modeDescriptions: Record<Mode, string> = {
-  amrap: "Count rounds before time runs out",
-  forTime: "Track how long it takes to finish",
-  emom: "Repeat at a set interval",
-  tabata: "Alternate work and rest",
-};
-
-type ExitConfirmationProps = {
-  discardOnly: boolean;
-  elapsedMs: number;
-  onContinue: () => void;
-  onDiscard: () => void;
-  onStop: () => void;
-};
-
-function ExitConfirmation({
-  discardOnly,
-  elapsedMs,
-  onContinue,
-  onDiscard,
-  onStop,
-}: ExitConfirmationProps) {
-  return (
-    <ConfirmDialog
-      title={discardOnly ? "Discard workout?" : "End workout?"}
-      onCancel={onContinue}
-      actions={
-        <>
-          <button type="button" className="primary" onClick={onContinue}>
-            Keep going
-          </button>
-          {!discardOnly && (
-            <button type="button" onClick={onStop}>
-              Save as stopped early
-            </button>
-          )}
-          <button type="button" className="danger" onClick={onDiscard}>
-            Discard workout
-          </button>
-        </>
-      }
-    >
-      <p>
-        Elapsed <strong>{formatTime(elapsedMs)}</strong>
-      </p>
-    </ConfirmDialog>
-  );
-}
-
 export function App() {
   const [draft, setDraft] = useState<Settings | null>(null);
-  const [resetCount, setResetCount] = useState(0);
   const [roundChange, setRoundChange] = useState<{ id: string; foregroundMs: number } | null>(null);
   const [setupMode, setSetupMode] = useState(() => setupModeFromHistory(window.history.state));
   const [historyRoute, setHistoryRoute] = useState(() =>
     historyRouteFromState(window.history.state),
   );
   const pendingNavigation = useRef<PendingNavigation | null>(null);
-  const setupHeading = useRef<HTMLHeadingElement>(null);
   const session = useWorkoutSession();
   const { snapshot, view, error, act, foregroundSinceMs } = session;
   const offline = offlineStatus(
@@ -133,8 +61,6 @@ export function App() {
     snapshot?.recoveredSetup ??
     selectedSettings;
   const muted = snapshot?.muted ?? false;
-  const can = (action: WorkoutAction) =>
-    view && "phase" in view && canUseWorkoutAction(view, action);
   const unlockSound = useWorkoutAudio(view, muted);
   const clock = useWorkoutClockAccent(view, active, session.nowMs, foregroundSinceMs);
   const { target: roundCountElement, play: highlightRoundCount } =
@@ -331,178 +257,47 @@ export function App() {
               onDelete={session.deleteResult}
             />
           ) : settings ? (
-            <>
-              <div className="setup-header">
-                <h1 ref={setupHeading} tabIndex={-1}>
-                  {modeNames[settings.mode]}
-                </h1>
-                {!hasDefaultSettings(settings) && (
-                  <button
-                    type="button"
-                    className="setup-reset"
-                    onClick={(event) => {
-                      if (event.currentTarget === document.activeElement) {
-                        setupHeading.current?.focus();
-                      }
-                      setDraft(defaultSettings[settings.mode]);
-                      setResetCount((count) => count + 1);
-                    }}
-                  >
-                    Reset to defaults
-                  </button>
-                )}
-              </div>
-              <Setup
-                key={resetCount}
-                settings={settings}
-                defaultTimeCap={defaultSettings.forTime.cap}
-                onChange={(update) => setDraft((current) => update(current ?? settings))}
-                onBack={goToPicker}
-                onStart={start}
-              />
-            </>
+            <SetupView
+              settings={settings}
+              onChange={(update) => setDraft((current) => update(current ?? settings))}
+              onBack={goToPicker}
+              onStart={start}
+            />
           ) : (
-            <section className="picker">
-              <h1>Choose a workout</h1>
-              <div className="mode-list">
-                {Object.values(defaultSettings).map((initial) => (
-                  <button
-                    className="mode-card"
-                    key={initial.mode}
-                    type="button"
-                    onClick={() => selectMode(initial.mode)}
-                  >
-                    <strong>{modeNames[initial.mode]}</strong>
-                    <span>{modeDescriptions[initial.mode]}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
+            <WorkoutPickerView onSelect={selectMode} />
           )}
         </div>
       ) : view.status === "result" ? (
         result ? (
-          <section className="workout result">
-            <span className="mode-name">{modeNames[settings.mode]}</span>
-            <h1>{view.outcome}</h1>
-            <p className="clock">{formatTime(view.elapsedMs)}</p>
-            {settings.mode === "amrap" && <p>{roundCount(view.rounds)}</p>}
-            <footer className="actions">
-              <button className="primary" type="button" onClick={() => repeat(result.settings)}>
-                Repeat workout
-              </button>
-              <button type="button" onClick={goToPicker}>
-                Done
-              </button>
-            </footer>
-          </section>
+          <WorkoutResultView
+            mode={settings.mode}
+            view={view}
+            onRepeat={() => repeat(result.settings)}
+            onDone={goToPicker}
+          />
         ) : (
           <p role="status">Saving result…</p>
         )
       ) : view.status === "countdown" ? (
-        <section className="workout countdown">
-          <span className="mode-name">{modeNames[settings.mode]}</span>
-          <h1>Get ready</h1>
-          <button type="button" className="clock countdown-clock" onClick={session.skipCountdown}>
-            <span role="timer">{formatTime(view.remainingMs, "up")}</span>
-            <span className="countdown-clock-label">Skip countdown</span>
-          </button>
-          <footer className="actions">
-            <button type="button" onClick={() => discard("countdown")}>
-              Cancel
-            </button>
-          </footer>
-        </section>
+        <CountdownView
+          mode={settings.mode}
+          remainingMs={view.remainingMs}
+          onSkip={session.skipCountdown}
+          onCancel={() => discard("countdown")}
+        />
       ) : (
-        <section className={`workout ${view.status}`} data-phase={view.phase.kind}>
-          <h1>{modeNames[settings.mode]}</h1>
-          {view.phase.kind === "interval" && (
-            <p className="phase" aria-live="polite">
-              Interval {view.phase.index} of {view.phase.count}
-            </p>
-          )}
-          {(view.phase.kind === "work" || view.phase.kind === "rest") && (
-            <div className="phase phase-stack" aria-live="polite">
-              <strong>{view.phase.kind === "work" ? "Work" : "Rest"}</strong>
-              <span>
-                Round {view.phase.index} of {view.phase.count}
-              </span>
-            </div>
-          )}
-          <div className="clock" role="timer" ref={clock}>
-            {settings.mode === "forTime"
-              ? formatTime(view.elapsedMs)
-              : formatTime(view.remainingMs ?? 0, "up")}
-          </div>
-          {settings.mode === "forTime" && view.remainingMs !== null && (
-            <p className="secondary-time">
-              Cap remaining <strong>{formatTime(view.remainingMs, "up")}</strong>
-            </p>
-          )}
-          {settings.mode === "amrap" && (
-            <p className="round-count" ref={roundCountElement}>
-              {roundCount(view.rounds)}
-            </p>
-          )}
-          {view.status === "paused" && <p className="hold-label">Paused</p>}
-          <footer className="actions" inert={view.status === "confirming"}>
-            {can("addRound") && (
-              <button className="primary" type="button" onClick={() => void logRound("addRound")}>
-                +1 round
-              </button>
-            )}
-            {can("finish") && view.status === "running" && (
-              <button className="primary" type="button" onClick={() => act("finish")}>
-                Finish
-              </button>
-            )}
-            <div className="action-row">
-              {can("resume") && (
-                <button className="primary" type="button" onClick={() => act("resume")}>
-                  Resume
-                </button>
-              )}
-              {can("pause") && (
-                <button
-                  className={can("finish") || can("addRound") ? undefined : "primary"}
-                  type="button"
-                  onClick={() => act("pause")}
-                >
-                  Pause
-                </button>
-              )}
-              {can("addRound") && (
-                <button
-                  type="button"
-                  disabled={!can("undoRound")}
-                  onClick={() => void logRound("undoRound")}
-                >
-                  Undo
-                </button>
-              )}
-              {can("finish") && view.status === "paused" && (
-                <button type="button" onClick={() => act("finish")}>
-                  Finish
-                </button>
-              )}
-              {can("requestExit") && (
-                <button type="button" onClick={() => act("requestExit")}>
-                  {settings.mode === "forTime" ? "Discard" : "End workout"}
-                </button>
-              )}
-            </div>
-          </footer>
-          {view.status === "confirming" && (
-            <ExitConfirmation
-              key={active?.confirmation}
-              discardOnly={!can("stopEarly")}
-              elapsedMs={view.elapsedMs}
-              onContinue={() => act("keepGoing")}
-              onDiscard={() => discard("confirming")}
-              onStop={() => act("stopEarly")}
-            />
-          )}
-        </section>
+        <ActiveWorkoutView
+          mode={settings.mode}
+          view={view}
+          confirmation={active?.confirmation}
+          clockElement={clock}
+          roundCountElement={roundCountElement}
+          onAction={(action) => {
+            if (action === "addRound" || action === "undoRound") void logRound(action);
+            else void act(action);
+          }}
+          onDiscard={() => discard("confirming")}
+        />
       )}
     </main>
   );

@@ -177,7 +177,7 @@ export function readWorkout(workout: Workout, nowMs: number) {
 }
 
 export type WorkoutView = ReturnType<typeof readWorkout>;
-type ActiveWorkoutView = Extract<WorkoutView, { phase: unknown }>;
+export type ActiveWorkoutView = Extract<WorkoutView, { phase: unknown }>;
 
 export type ActiveWorkout = {
   id: string;
