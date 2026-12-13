@@ -1,0 +1,343 @@
+> kronotto@0.1.0 test:ui
+> playwright test
+
+[WebServer] (node:4979) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:5027) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 49 tests using 4 workers
+
+(node:5057) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5058) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5059) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 [Mobile WebKit] › tests/offline.spec.ts:4:1 › relaunches offline and keeps workout results and settings (2ms)
+  ✘   2 [Mobile WebKit] › tests/workout.spec.ts:10:1 › returns from setup using browser Back or the Back button beside Start (1ms)
+  ✘   3 [Mobile WebKit] › tests/recovery.spec.ts:10:1 › starts immediately when the countdown clock is tapped and resumes after reload (1ms)
+  ✘   4 [Mobile WebKit] › tests/motion.spec.ts:50:3 › AMRAP Duration wheel resizes both values and respects reduced motion (1ms)
+(node:5063) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5062) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5061) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5064) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   5 [Mobile WebKit] › tests/offline.spec.ts:47:1 › shows how to add Kronotto to the iPhone Home Screen (6ms)
+  ✘   7 [Mobile WebKit] › tests/motion.spec.ts:50:3 › EMOM Intervals wheel resizes both values and respects reduced motion (2ms)
+  ✘   6 [Mobile WebKit] › tests/recovery.spec.ts:27:1 › restores a paused AMRAP with its round count after reload (1ms)
+  ✘   8 [Mobile WebKit] › tests/workout.spec.ts:37:1 › browser Back from a countdown keeps the countdown active (2ms)
+(node:5066) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5065) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5067) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5068) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   9 [Mobile WebKit] › tests/motion.spec.ts:50:3 › Tabata Work seconds wheel resizes both values and respects reduced motion (1ms)
+  ✘  11 [Mobile WebKit] › tests/recovery.spec.ts:47:1 › restores countdown edits after closing the app before the workout starts (1ms)
+  ✘  10 [Mobile WebKit] › tests/offline.spec.ts:71:1 › checks that the launch cache is complete and repairs missing resources online (1ms)
+  ✘  12 [Mobile WebKit] › tests/workout.spec.ts:50:1 › runs AMRAP from setup to a result with the final round count (1ms)
+(node:5081) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5083) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5082) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5084) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  13 [Mobile WebKit] › tests/offline.spec.ts:101:1 › recovers an expired Time cap offline and saves it once (1ms)
+  ✘  14 [Mobile WebKit] › tests/motion.spec.ts:50:3 › Tabata Rest seconds wheel resizes both values and respects reduced motion (2ms)
+  ✘  15 [Mobile WebKit] › tests/recovery.spec.ts:72:1 › returns immediately to the edited setup when reloading during a countdown (1ms)
+  ✘  16 [Mobile WebKit] › tests/workout.spec.ts:69:1 › counts up in For Time and ends automatically at the optional cap (1ms)
+(node:5087) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5089) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5090) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  18 [Mobile WebKit] › tests/motion.spec.ts:50:3 › Tabata Rounds wheel resizes both values and respects reduced motion (1.6s)
+  ✓  20 [Mobile WebKit] › tests/workout.spec.ts:104:3 › AMRAP keeps an exact duration when switching back to 15-second steps (1.8s)
+  ✓  19 [Mobile WebKit] › tests/recovery.spec.ts:100:1 › opens setup with the saved settings when repeating a result (1.8s)
+  ✓  17 [Mobile WebKit] › tests/offline.spec.ts:136:1 › shows picker-only controls and keeps History navigation inside the app (2.3s)
+  ✓  22 [Mobile WebKit] › tests/workout.spec.ts:104:3 › For Time keeps an exact duration when switching back to 15-second steps (1.1s)
+  ✓  24 [Mobile WebKit] › tests/offline.spec.ts:192:1 › explains preparation and updates the open explanation when offline is ready (522ms)
+  ✓  21 [Mobile WebKit] › tests/motion.spec.ts:77:1 › accents live Tabata phase changes, including the workout start (1.4s)
+  ✓  23 [Mobile WebKit] › tests/recovery.spec.ts:119:1 › reopens an expired For Time workout and lists its cap result only once (1.5s)
+  ✓  26 [Mobile WebKit] › tests/motion.spec.ts:101:1 › skips accents with reduced motion and plays subsequent EMOM intervals when enabled (568ms)
+  ✓  25 [Mobile WebKit] › tests/workout.spec.ts:104:3 › EMOM keeps an exact duration when switching back to 15-second steps (1.2s)
+  ✓  28 [Mobile WebKit] › tests/motion.spec.ts:126:1 › skips Tabata phase changes missed in the background (989ms)
+  ✓  29 [Mobile WebKit] › tests/workout.spec.ts:130:1 › pauses and resumes an uncapped For Time workout before finishing (1.0s)
+  ✓  30 [Mobile WebKit] › tests/motion.spec.ts:144:1 › skips the start accent when the countdown ends in the background (748ms)
+  ✓  31 [Mobile WebKit] › tests/workout.spec.ts:152:1 › shows the last EMOM interval until its full duration has elapsed (991ms)
+  ✓  32 [Mobile WebKit] › tests/motion.spec.ts:156:1 › highlights the AMRAP count after +1 and Undo while keeping the clock steady (954ms)
+  ✓  34 [Mobile WebKit] › tests/motion.spec.ts:189:1 › animates navigation through setup and History while preserving browser Back and Forward (599ms)
+  ✓  33 [Mobile WebKit] › tests/workout.spec.ts:178:1 › shows Tabata work and rest and finishes at the end of the last work period (1.1s)
+  ✓  27 [Mobile WebKit] › tests/recovery.spec.ts:149:1 › shows saved settings and rounds in history and confirms deleting a single result (4.3s)
+  ✓  36 [Mobile WebKit] › tests/workout.spec.ts:211:1 › saves Stopped early using the elapsed time when the confirmation opened (856ms)
+  ✓  35 [Mobile WebKit] › tests/motion.spec.ts:230:1 › slides between the History list and a saved workout and respects Reduce Motion (1.3s)
+  ✓  37 [Mobile WebKit] › tests/recovery.spec.ts:198:1 › catches up to the current interval when reopening a running EMOM (1.2s)
+  ✓  38 [Mobile WebKit] › tests/workout.spec.ts:227:1 › settles a scrolled clock wheel and keeps edits after canceling (788ms)
+  ✓  40 [Mobile WebKit] › tests/workout.spec.ts:248:1 › keeps concurrent wheel edits and scrolls past the first range (775ms)
+  ✓  39 [Mobile WebKit] › tests/recovery.spec.ts:221:1 › restores the exit confirmation and saves the original elapsed time (900ms)
+  ✓  41 [Mobile WebKit] › tests/workout.spec.ts:270:1 › reports the mute setting and keeps it while moving into a workout (782ms)
+  ✓  42 [Mobile WebKit] › tests/recovery.spec.ts:237:1 › restores a paused For Time discard confirmation and keeps the workout paused (901ms)
+  ✓  43 [Mobile WebKit] › tests/workout.spec.ts:286:1 › shows inline errors for zero EMOM duration and interval count (733ms)
+  ✓  44 [Mobile WebKit] › tests/recovery.spec.ts:255:1 › routes a second copy to the same live countdown and workout (1.1s)
+  ✓  45 [Mobile WebKit] › tests/workout.spec.ts:298:1 › keeps For Time paused after canceling discard and confirms removal (949ms)
+  ✓  47 [Mobile WebKit] › tests/workout.spec.ts:315:1 › keeps a running workout on track when the wall clock changes (778ms)
+  ✓  46 [Mobile WebKit] › tests/recovery.spec.ts:270:1 › remembers mute and the last settings started in each mode across launches (1.8s)
+  ✓  48 [Mobile WebKit] › tests/recovery.spec.ts:300:1 › resets the current EMOM setup and remembers the last workout until another starts (2.0s)
+  ✓  49 [Mobile WebKit] › tests/recovery.spec.ts:346:1 › keeps a wall clock correction made in the foreground out of later catch-up (770ms)
+
+
+  1) [Mobile WebKit] › tests/motion.spec.ts:50:3 › AMRAP Duration wheel resizes both values and respects reduced motion
+
+    Error: browserType.launch: Executable doesn't exist at /private/tmp/kronotto-playwright/webkit-2388/pw_run.sh
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/motion-AMRAP-Duration-whee-2903f-and-respects-reduced-motion-Mobile-WebKit/error-context.md
+
+  2) [Mobile WebKit] › tests/motion.spec.ts:50:3 › EMOM Intervals wheel resizes both values and respects reduced motion
+
+    Error: browserType.launch: Executable doesn't exist at /private/tmp/kronotto-playwright/webkit-2388/pw_run.sh
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/motion-EMOM-Intervals-whee-fbcc4-and-respects-reduced-motion-Mobile-WebKit/error-context.md
+
+  3) [Mobile WebKit] › tests/motion.spec.ts:50:3 › Tabata Work seconds wheel resizes both values and respects reduced motion
+
+    Error: browserType.launch: Executable doesn't exist at /private/tmp/kronotto-playwright/webkit-2388/pw_run.sh
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/motion-Tabata-Work-seconds-a5a85-and-respects-reduced-motion-Mobile-WebKit/error-context.md
+
+  4) [Mobile WebKit] › tests/motion.spec.ts:50:3 › Tabata Rest seconds wheel resizes both values and respects reduced motion
+
+    Error: browserType.launch: Executable doesn't exist at /private/tmp/kronotto-playwright/webkit-2388/pw_run.sh
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/motion-Tabata-Rest-seconds-aea13-and-respects-reduced-motion-Mobile-WebKit/error-context.md
+
+  5) [Mobile WebKit] › tests/offline.spec.ts:4:1 › relaunches offline and keeps workout results and settings
+
+    Error: browserType.launch: Executable doesn't exist at /private/tmp/kronotto-playwright/webkit-2388/pw_run.sh
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/offline-relaunches-offline-b70f6-orkout-results-and-settings-Mobile-WebKit/error-context.md
+
+  6) [Mobile WebKit] › tests/offline.spec.ts:47:1 › shows how to add Kronotto to the iPhone Home Screen
+
+    Error: browserType.launch: Executable doesn't exist at /private/tmp/kronotto-playwright/webkit-2388/pw_run.sh
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/offline-shows-how-to-add-Kronotto-to-the-iPhone-Home-Screen-Mobile-WebKit/error-context.md
+
+  7) [Mobile WebKit] › tests/offline.spec.ts:71:1 › checks that the launch cache is complete and repairs missing resources online
+
+    Error: browserType.launch: Executable doesn't exist at /private/tmp/kronotto-playwright/webkit-2388/pw_run.sh
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/offline-checks-that-the-la-f262a-rs-missing-resources-online-Mobile-WebKit/error-context.md
+
+  8) [Mobile WebKit] › tests/offline.spec.ts:101:1 › recovers an expired Time cap offline and saves it once
+
+    Error: browserType.launch: Executable doesn't exist at /private/tmp/kronotto-playwright/webkit-2388/pw_run.sh
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/offline-recovers-an-expire-69bdb-p-offline-and-saves-it-once-Mobile-WebKit/error-context.md
+
+  9) [Mobile WebKit] › tests/recovery.spec.ts:10:1 › starts immediately when the countdown clock is tapped and resumes after reload
+
+    Error: browserType.launch: Executable doesn't exist at /private/tmp/kronotto-playwright/webkit-2388/pw_run.sh
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/recovery-starts-immediatel-e79fc-ed-and-resumes-after-reload-Mobile-WebKit/error-context.md
+
+  10) [Mobile WebKit] › tests/recovery.spec.ts:27:1 › restores a paused AMRAP with its round count after reload
+
+    Error: browserType.launch: Executable doesn't exist at /private/tmp/kronotto-playwright/webkit-2388/pw_run.sh
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/recovery-restores-a-paused-1a3b7-ts-round-count-after-reload-Mobile-WebKit/error-context.md
+
+  11) [Mobile WebKit] › tests/recovery.spec.ts:47:1 › restores countdown edits after closing the app before the workout starts
+
+    Error: browserType.launch: Executable doesn't exist at /private/tmp/kronotto-playwright/webkit-2388/pw_run.sh
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/recovery-restores-countdow-7bf13-p-before-the-workout-starts-Mobile-WebKit/error-context.md
+
+  12) [Mobile WebKit] › tests/recovery.spec.ts:72:1 › returns immediately to the edited setup when reloading during a countdown
+
+    Error: browserType.launch: Executable doesn't exist at /private/tmp/kronotto-playwright/webkit-2388/pw_run.sh
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/recovery-returns-immediate-ce3a7-eloading-during-a-countdown-Mobile-WebKit/error-context.md
+
+  13) [Mobile WebKit] › tests/workout.spec.ts:10:1 › returns from setup using browser Back or the Back button beside Start
+
+    Error: browserType.launch: Executable doesn't exist at /private/tmp/kronotto-playwright/webkit-2388/pw_run.sh
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/workout-returns-from-setup-ef746-he-Back-button-beside-Start-Mobile-WebKit/error-context.md
+
+  14) [Mobile WebKit] › tests/workout.spec.ts:37:1 › browser Back from a countdown keeps the countdown active
+
+    Error: browserType.launch: Executable doesn't exist at /private/tmp/kronotto-playwright/webkit-2388/pw_run.sh
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/workout-browser-Back-from--0b6ca--keeps-the-countdown-active-Mobile-WebKit/error-context.md
+
+  15) [Mobile WebKit] › tests/workout.spec.ts:50:1 › runs AMRAP from setup to a result with the final round count
+
+    Error: browserType.launch: Executable doesn't exist at /private/tmp/kronotto-playwright/webkit-2388/pw_run.sh
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/workout-runs-AMRAP-from-se-e98f2--with-the-final-round-count-Mobile-WebKit/error-context.md
+
+  16) [Mobile WebKit] › tests/workout.spec.ts:69:1 › counts up in For Time and ends automatically at the optional cap
+
+    Error: browserType.launch: Executable doesn't exist at /private/tmp/kronotto-playwright/webkit-2388/pw_run.sh
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/workout-counts-up-in-For-T-1ffc0-tically-at-the-optional-cap-Mobile-WebKit/error-context.md
+
+  16 failed
+    [Mobile WebKit] › tests/motion.spec.ts:50:3 › AMRAP Duration wheel resizes both values and respects reduced motion
+    [Mobile WebKit] › tests/motion.spec.ts:50:3 › EMOM Intervals wheel resizes both values and respects reduced motion
+    [Mobile WebKit] › tests/motion.spec.ts:50:3 › Tabata Work seconds wheel resizes both values and respects reduced motion
+    [Mobile WebKit] › tests/motion.spec.ts:50:3 › Tabata Rest seconds wheel resizes both values and respects reduced motion
+    [Mobile WebKit] › tests/offline.spec.ts:4:1 › relaunches offline and keeps workout results and settings
+    [Mobile WebKit] › tests/offline.spec.ts:47:1 › shows how to add Kronotto to the iPhone Home Screen
+    [Mobile WebKit] › tests/offline.spec.ts:71:1 › checks that the launch cache is complete and repairs missing resources online
+    [Mobile WebKit] › tests/offline.spec.ts:101:1 › recovers an expired Time cap offline and saves it once
+    [Mobile WebKit] › tests/recovery.spec.ts:10:1 › starts immediately when the countdown clock is tapped and resumes after reload
+    [Mobile WebKit] › tests/recovery.spec.ts:27:1 › restores a paused AMRAP with its round count after reload
+    [Mobile WebKit] › tests/recovery.spec.ts:47:1 › restores countdown edits after closing the app before the workout starts
+    [Mobile WebKit] › tests/recovery.spec.ts:72:1 › returns immediately to the edited setup when reloading during a countdown
+    [Mobile WebKit] › tests/workout.spec.ts:10:1 › returns from setup using browser Back or the Back button beside Start
+    [Mobile WebKit] › tests/workout.spec.ts:37:1 › browser Back from a countdown keeps the countdown active
+    [Mobile WebKit] › tests/workout.spec.ts:50:1 › runs AMRAP from setup to a result with the final round count
+    [Mobile WebKit] › tests/workout.spec.ts:69:1 › counts up in For Time and ends automatically at the optional cap
+  33 passed (25.9s)

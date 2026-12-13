@@ -1,0 +1,44 @@
+.history-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.3rem 0.5rem;
+  width: 100%;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--surface);
+  text-align: start;
+}
+
+.history-item time,
+.history-metric,
+.history-empty {
+  color: var(--muted);
+}
+
+.history-item time,
+.history-metric {
+  font-size: 0.85rem;
+}
+
+.history-metric {
+  text-align: end;
+}
+
+.history-empty {
+  margin-top: 1rem;
+}
+
+.history-actions {
+  position: sticky;
+  bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}

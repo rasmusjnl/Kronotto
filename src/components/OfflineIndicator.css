@@ -1,0 +1,7 @@
+.offline-button[data-preparation="ready"] {
+  color: var(--lime);
+}
+
+.offline-button[data-preparation="failed"] {
+  color: var(--orange);
+}

@@ -1,0 +1,39 @@
+.picker {
+  padding-block: clamp(1.45rem, 5.5vh, 3rem);
+}
+
+.mode-list {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+}
+
+.mode-card {
+  display: grid;
+  position: relative;
+  gap: 0.25rem;
+  padding: 0.85rem 2.1rem 0.85rem 1rem;
+  text-align: start;
+}
+
+.mode-card strong {
+  font-size: 1.15rem;
+}
+
+.mode-card span {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.mode-card::after {
+  content: "";
+  position: absolute;
+  right: 1rem;
+  top: calc(50% - 0.27rem);
+  width: 0.48rem;
+  aspect-ratio: 1;
+  transform: rotate(-45deg);
+  border-right: 2px solid var(--lime);
+  border-bottom: 2px solid var(--lime);
+}

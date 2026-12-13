@@ -1,0 +1,48 @@
+:root {
+  color-scheme: dark;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: #f4f6ec;
+  background: var(--page-background);
+  font-synthesis: none;
+  --page-background: #121510;
+  --surface: #1b2119;
+  --border: #3b4736;
+  --muted: #b2bfac;
+  --lime: #caef82;
+  --orange: #ffba82;
+  --blue: #a5def4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 50% 0%, #1c2518, transparent 68vh);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(1.85rem, 7vw, 2.65rem);
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+}

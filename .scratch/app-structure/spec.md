@@ -8,7 +8,7 @@ Screen markup, workout rules, browser lifecycle hooks, persistence, and UI contr
 
 ## Solution
 
-Give each full screen an identifiable owner, keep related implementation and verification together, and document where the next addition belongs. Deliver the change in five independently verified steps. Preserve the appearance, accessibility, offline operation, and saved data of the installed app.
+Give each full screen an identifiable owner, keep related implementation and verification together, and document where the next addition belongs. Deliver the structural changes in five independently verified steps, followed by a focused cleanup of workout type names. Preserve the appearance, accessibility, offline operation, and saved data of the installed app.
 
 ## User stories
 
@@ -66,6 +66,7 @@ tests/
 - Setup owns its heading, reset control, and focus restoration. The active workout owns its presentation and composes an exit confirmation from the shared dialog. The history coordinator stays mounted across list and detail, loads and refreshes entries, and handles a missing selection. The two history views share date rendering.
 - Keep default settings and their comparison with workout rules. Keep mode labels and round wording with workout presentation, picker descriptions with the picker, and general time formatting in utils. Keep rounding behavior intact.
 - Workout rules own validation, transitions and available actions. The session coordinates persistence and browser lifecycle. Storage owns IndexedDB transactions and record layout. Views consume data and actions through the session or coordinator. Keep the existing store operations and their observable semantics, including atomic completion and recovery. A future backend can be introduced behind this boundary, with synchronization and offline behavior designed when its requirements are known.
+- Define types with the code that owns their contract. Keep component props and local state types beside their consumers. Export shared contracts from the owning module and import them directly. Use a dedicated type file within the owning module when a cohesive contract needs an independent home.
 - Keep the worker and offline readiness together. Update the build input while preserving the deployed service-worker URL and scope.
 - Keep ordinary CSS and current class names. Put shell styles beside App, global typography and focus rules in base, shared action/button rules in controls, and common clock/layout rules in workout-layout. Parent-specific child overrides belong with the parent. Preserve the effective cascade, including grouped selectors and reduced-motion rules.
 - The development guide replaces the root standards document. AGENTS.md directs both implementers and reviewers to it. Explain placement with examples and retain justified rules for explicit timestamps, whole-second settings, millisecond names, model-derived actions, resource cleanup, progressive device support, and behavioral tests. Use an open menu as the example of local UI state. Mute is a persisted preference.
@@ -87,5 +88,20 @@ Product changes, visual redesign, database or schema migration, backend selectio
 3. Extract screens and split mixed responsibilities.
 4. Move CSS to its owners.
 5. Publish the development guide and verify the upgrade.
+6. [Clarify workout type names](issues/06-clarify-workout-type-names.md).
 
 Each numbered ticket links to this specification and defines the verification evidence required before the next step.
+
+## Branch and merge plan
+
+| Tickets | Branch | Initial review base | Scope |
+| --- | --- | --- | --- |
+| 01–02 | `codex/module-layout` | `main` | Capture the baseline at the starting main commit, then move modules and update imports and the build input. |
+| 03 | `codex/screen-extraction` | `codex/module-layout` | Extract views and split mixed modules. |
+| 04 | `codex/style-ownership` | `codex/screen-extraction` | Split styles against the extracted markup and compare baseline captures. |
+| 05 | `codex/development-guide` | `codex/style-ownership` | Publish contributor guidance and verify the upgrade from the original baseline. |
+| 06 | `codex/workout-types` | `codex/development-guide` | Name the shared workout mode and disambiguate the active workout state from the screen. |
+
+Create each branch when its work starts. If its predecessor has landed, branch directly from updated `main`. Otherwise, branch from the verified predecessor and target it for review so the diff shows only the current step. Tickets 01 and 02 share a branch because the baseline is evidence for the first move. Complete ticket 01 before changing source.
+
+Land branches in table order. After a parent lands, update the child against `main` and retarget its review. If the parent was squash-merged, replay only the child’s own commits onto updated `main`. Check the resulting diff and rerun the ticket’s verification before merging. Carry review fixes forward through open descendants.

@@ -1,0 +1,11 @@
+.back-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: var(--page-background);
+}
+
+.back-button svg {
+  color: var(--muted);
+}

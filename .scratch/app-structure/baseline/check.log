@@ -1,0 +1,29 @@
+> kronotto@0.1.0 check
+> npm run format:check && npm run lint && npm run typecheck && npm test
+
+
+> kronotto@0.1.0 format:check
+> prettier . --check
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> kronotto@0.1.0 lint
+> eslint . --max-warnings 0
+
+
+> kronotto@0.1.0 typecheck
+> tsc --noEmit
+
+
+> kronotto@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /Users/rasmusl/Code/Kronotto
+
+
+ Test Files  4 passed (4)
+      Tests  26 passed (26)
+   Start at  15:14:54
+   Duration  274ms (transform 171ms, setup 0ms, import 271ms, tests 39ms, environment 0ms)

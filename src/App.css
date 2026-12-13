@@ -1,0 +1,53 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 32rem);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: max(0.65rem, env(safe-area-inset-top)) max(1.15rem, env(safe-area-inset-right))
+    max(1.15rem, env(safe-area-inset-bottom)) max(1.15rem, env(safe-area-inset-left));
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+}
+
+.wordmark::before {
+  content: "";
+  width: 0.68rem;
+  aspect-ratio: 1;
+  transform: rotate(-12deg);
+  border: 2px solid var(--lime);
+  border-radius: 0.18rem;
+}
+
+.sound-toggle[aria-pressed="false"] {
+  color: var(--lime);
+}
+
+.navigation-screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
