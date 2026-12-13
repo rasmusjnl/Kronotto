@@ -42,6 +42,10 @@ npm run test:ui
 
 See the [project spec](SPEC.md) for detailed workout behavior and the [iPhone release checklist](SPEC.md#iphone-release-check).
 
+## Project backlog
+
+Run `npm run backlog` to see open tickets by status and category. See the [issue tracker guide](docs/agents/issue-tracker.md#backlog) for viewing completed tickets and updating tickets as work progresses.
+
 ## Deployment
 
 GitHub Actions builds the app and deploys `dist/` to GitHub Pages. See the [deployment workflow](.github/workflows/pages.yml).

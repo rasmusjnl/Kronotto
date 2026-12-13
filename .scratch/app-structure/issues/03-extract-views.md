@@ -1,6 +1,7 @@
 # 03 — Give screens and mixed modules clear owners
 
 Status: resolved
+Category: Maintenance
 
 Blocked by: 02 — Move modules without changing the user flows
 

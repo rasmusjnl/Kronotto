@@ -1,6 +1,7 @@
 # 05 — Publish the development guide and verify an existing installation
 
 Status: resolved
+Category: Maintenance
 
 Blocked by: 04 — Give shared and screen-specific styles clear owners
 

@@ -1,6 +1,7 @@
 # 02 — Move modules without changing the user flows
 
 Status: resolved
+Category: Maintenance
 
 Blocked by: 01 — Establish the behavioral and visual baseline
 

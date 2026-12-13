@@ -1,6 +1,7 @@
 # 04 — Give shared and screen-specific styles clear owners
 
 Status: resolved
+Category: Maintenance
 
 Blocked by: 03 — Give screens and mixed modules clear owners
 

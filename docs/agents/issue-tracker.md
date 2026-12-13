@@ -1,12 +1,24 @@
 # Local Markdown issue tracker
 
-- Give each feature a directory at `.scratch/<feature-slug>/`.
-- Save the spec at `.scratch/<feature-slug>/spec.md`.
-- Save each implementation ticket in its own file at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`. Start numbering at `01`.
-- Record triage state in a `Status:` line near the top of the ticket. Use the values in `triage-labels.md`.
+- Give each feature or effort a folder at `.scratch/<effort>/`. Keep its spec at `spec.md` and store supporting material alongside it.
+- Save each ticket at `.scratch/<effort>/issues/<NN>-<slug>.md`. Use the next available number in that effort, starting at `01`. Link to the spec from related tickets where one exists.
+- Record triage state on a `Status:` line near the top of the ticket. Use the values in `triage-labels.md`. Add one `Category:` line alongside it.
 - Append comments and conversation history under `## Comments`.
 
-To publish a spec or ticket, create the corresponding file and parent directories as needed. To fetch a ticket, read the referenced path or find the numbered file in the relevant feature's `issues/` directory.
+Use the effort and number together when referring to a ticket, and link to the ticket file when recording a dependency.
+
+| Category | Use for |
+| --- | --- |
+| `Bug` | Correcting existing behavior that is wrong. |
+| `Feature` | Adding a user-facing capability. |
+| `Improvement` | Improving an existing interaction or presentation. |
+| `Maintenance` | Improving code, tests, tooling, or contributor documentation. |
+
+## Backlog
+
+Run `npm run backlog` from the repository root to see tickets grouped by status, then by the category recorded in each ticket. To also show completed tickets, run `npm run backlog -- --include-completed`. Tickets with a missing or unrecognized category appear under Uncategorized.
+
+Keep the ticket up to date as part of the work. Set `Status: claimed` when you start implementation. If a decision or missing information prevents progress, record the open question in the ticket and set `needs-triage` or `needs-info`, as appropriate. After verifying the acceptance criteria, check off those met, record the outcome, and set `Status: resolved`. The backlog reads ticket files each time it runs.
 
 ## Wayfinding
 

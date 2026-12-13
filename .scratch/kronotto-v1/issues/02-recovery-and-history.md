@@ -4,7 +4,8 @@
 
 **Blocked by:** 01 (Workout flow).
 
-**Status:** ready-for-agent
+**Status:** resolved
+Category: Feature
 
 Follow the [technical approach in the spec](../../../SPEC.md#technical-approach). Persist settings, the active workout, and history in IndexedDB. Use transactions to claim the single active workout and save each completed result exactly once. Use the timestamps from ticket 01 to recover elapsed time.
 
@@ -23,3 +24,7 @@ Use the red-to-green workflow in ticket 01 and confirm these test boundaries bef
 
 - [ ] **Unit tests.** Exercise recovery and result saving through their public behavior with controlled time. Cover catching up without replaying missed cues, restoring paused state and AMRAP counts, recovering interrupted countdowns and exit confirmations, and saving an expired workout exactly once across repeated recovery. These tests verify state and results independently of browser lifecycle events.
 - [ ] **Browser UI tests.** Reload during a running workout, a paused workout, a countdown, and an exit confirmation. Verify the restored screens and actions, a single history entry after expiration, and the second-copy guard. Check that last-used settings and mute survive reopening, and verify history details, repeat, and confirmed deletion through the UI. These tests exercise browser reloads and multiple pages. Check iPhone lock and relaunch behavior on device.
+
+## Comments
+
+The maintainer confirmed this Kronotto v1 ticket is complete.

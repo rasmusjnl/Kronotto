@@ -1,6 +1,7 @@
 # 01 — Establish the behavioral and visual baseline
 
 Status: resolved
+Category: Maintenance
 
 Blocked by: None (can start immediately)
 

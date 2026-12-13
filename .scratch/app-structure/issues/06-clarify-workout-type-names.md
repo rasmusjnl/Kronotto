@@ -1,6 +1,7 @@
 # 06 — Clarify workout type names
 
 Status: resolved
+Category: Maintenance
 
 Blocked by: 05 — Publish the development guide and verify an existing installation
 

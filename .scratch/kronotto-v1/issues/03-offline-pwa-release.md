@@ -4,7 +4,8 @@
 
 **Blocked by:** 02 (Recovery and history).
 
-**Status:** ready-for-agent
+**Status:** resolved
+Category: Feature
 
 Follow the [technical approach in the spec](../../../SPEC.md#technical-approach).
 
@@ -22,3 +23,7 @@ Use the red-to-green workflow in ticket 01 and confirm these test boundaries bef
 
 - [ ] **Unit tests.** Exercise the offline readiness decision through its public behavior. Cover readiness while required resources are pending, after they become available, and when preparation fails. These tests verify when the app can report readiness. Browser tests verify that an offline launch works.
 - [ ] **Browser UI tests.** Start online, wait for **Offline ready**, disable the browser network, then relaunch and complete a workout. Verify that the result appears in history and last-used settings are available offline. Verify installation and airplane-mode relaunch with the iPhone release checklist above.
+
+## Comments
+
+The maintainer confirmed this Kronotto v1 ticket is complete.

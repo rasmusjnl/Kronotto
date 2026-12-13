@@ -4,7 +4,8 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
+Category: Feature
 
 Follow the [technical approach in the spec](../../../SPEC.md#technical-approach). Build the static app with React, TypeScript, Vite, and plain CSS. Keep workout rules in a shared TypeScript module with a controllable clock, and derive elapsed time from timestamps so ticket 02 can restore the workout.
 
@@ -24,3 +25,7 @@ Confirm the proposed test boundaries before writing tests. Use Vitest for unit t
 
 - [ ] **Unit tests.** Exercise the workout rules through their public interface with controlled time. Cover validation, countdown and pause transitions, AMRAP increments and undo, For Time finish and cap, the final EMOM interval, the final Tabata work period, and elapsed time when ending early. These tests verify timing and outcomes independently of the browser controls.
 - [ ] **Browser UI tests.** Use the mobile layout and visible controls to start and finish all four modes. Cover entering and validating settings, countdown cancellation with edits intact, pause and resume, round undo, and the exit or discard confirmation. These tests verify the visible workflow. Check actual cue playback, touch ergonomics, and screen wake behavior on device.
+
+## Comments
+
+The maintainer confirmed this Kronotto v1 ticket is complete.
