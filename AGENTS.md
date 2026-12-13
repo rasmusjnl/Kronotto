@@ -12,6 +12,6 @@ When assigning or interpreting a triage status, read `docs/agents/triage-labels.
 
 Before exploring the single-context codebase, read `docs/agents/domain.md`.
 
-## Code review
+## Development guide
 
-When reviewing code, read `CODING_STANDARDS.md`.
+Before implementing or reviewing code, read `docs/development-guide.md`.
